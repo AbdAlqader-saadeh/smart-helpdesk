@@ -12,6 +12,7 @@ Route::middleware('throttle:web')->group(function (): void {
         'company' => Organization::where('slug', $company)->firstOrFail(),
     ]))->name('register.company');
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::view('/settings', 'settings')->name('settings');
     Route::view('/assistant', 'assistant')->name('assistant');
     Route::view('/knowledge-base', 'knowledge-base')->name('knowledge-base');
     Route::get('/tickets/{ticket}', fn (int $ticket) => view('ticket-detail', ['ticketId' => $ticket]))

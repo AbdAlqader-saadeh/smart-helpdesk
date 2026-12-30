@@ -84,6 +84,20 @@
                 <span>{{ __('ui.knowledge_base') }}</span>
             </a>
 
+            <a
+                id="sidebar-settings-link"
+                href="{{ route('settings') }}"
+                @if (($activeNav ?? '') === 'settings') aria-current="page" @endif
+                class="hidden flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 {{ ($activeNav ?? '') === 'settings' ? 'bg-primary/10 text-primary' : 'text-base-content/75 hover:bg-base-300 hover:text-base-content' }}"
+            >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>{{ __('ui.settings_heading') }}</span>
+            </a>
+
             <button
                 type="button"
                 id="sidebar-signup-link"

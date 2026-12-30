@@ -67,6 +67,7 @@ export function renderSidebarUser(user) {
     const roleEl = document.getElementById('sidebar-user-role');
     const initialsEl = document.getElementById('sidebar-user-initials');
 
+    document.getElementById('sidebar-settings-link')?.classList.toggle('hidden', user?.role !== 'admin');
     const signupBtn = document.getElementById('sidebar-signup-link');
     const slug = user?.role === 'admin' ? user.organization?.slug : null;
     signupBtn?.classList.toggle('hidden', !slug);

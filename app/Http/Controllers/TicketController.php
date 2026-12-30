@@ -138,20 +138,7 @@ class TicketController extends Controller
             ->where('organization_id', $ticket->organization_id)
             ->whereKeyNot($ticket->getKey())
             ->whereNotNull('embedding')
-            ->select([
-                'id',
-                'user_id',
-                'title',
-                'description',
-                'status',
-                'priority',
-                'category',
-                'suggested_reply',
-                'embedding',
-                'embedding_model',
-                'created_at',
-                'updated_at',
-            ])
+            ->with('assignee:id,name')
             ->chunkById(200, function ($candidates) use ($sourceEmbedding, $dimensions, $sourceModel, $threshold, &$ranked): void {
                 foreach ($candidates as $candidate) {
                     $candidateEmbedding = $candidate->embedding;

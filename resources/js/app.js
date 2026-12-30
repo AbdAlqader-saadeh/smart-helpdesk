@@ -6,7 +6,9 @@ import { initAssistantPage } from './pages/assistant';
 import { initAuthPage } from './pages/auth';
 import { initDashboardPage } from './pages/dashboard';
 import { initKnowledgeBasePage } from './pages/knowledgeBase';
+import { initSettingsPage } from './pages/settings';
 import { initTicketDetailPage } from './pages/ticketDetail';
+import { initTicketExtras } from './pages/ticketExtras';
 
 document.addEventListener('DOMContentLoaded', () => {
     initLocaleSwitcher();
@@ -20,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
         initDashboardPage();
     } else if (page === 'ticket-detail') {
         initTicketDetailPage();
+        initTicketExtras();
+    } else if (page === 'settings') {
+        initSettingsPage();
     } else if (page === 'assistant') {
         initAssistantPage();
     } else if (page === 'knowledge-base') {

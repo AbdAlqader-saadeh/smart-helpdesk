@@ -46,6 +46,16 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **Neither:** the account joins the `default` organization.
 - Similar tickets, the help assistant and alert emails are filtered by organization. `TELEGRAM_CHAT_ID` serves the default organization only; others set `organizations.telegram_chat_id`.
 
+## Support Operations
+
+- **Teams & assignment:** `GET/POST/DELETE /api/teams` (changes are admin-only), `POST /api/teams/{team}/members`, `GET /api/staff`; assign with `PATCH /api/tickets/{ticket}` (`assignee_id`, `team_id`).
+- **SLA:** per-priority targets in `config/sla.php`. `tickets:check-sla` marks breaches and escalates overdue tickets; run `php artisan schedule:work` locally (Docker has a `scheduler` service).
+- **Internal notes:** staff send `is_internal: true` on a reply or attachment; customers never receive them.
+- **Attachments:** `/api/tickets/{ticket}/attachments` (2 MB; images, PDF, text, CSV), stored on the private disk.
+- **Audit log:** append-only; `GET /api/audit-logs` (admin), `GET /api/tickets/{ticket}/history` (staff).
+- **Search:** `GET /api/tickets?search=&status=&priority=&assignee=me|none|{id}&team_id=&overdue=1&sort=newest|oldest|updated`, counts at `GET /api/tickets/stats`.
+- **Admin page:** `/settings` (teams and audit log).
+
 ## Tech Stack
 
 - **Backend:** PHP `^8.2`, Laravel `^12.0`, Laravel Sanctum `^4.0`
@@ -502,7 +512,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **100 passed (747 assertions)**.
+Latest verified result: **115 passed (867 assertions)**.
 
 ## Security Notes
 

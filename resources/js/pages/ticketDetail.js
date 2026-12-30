@@ -59,6 +59,7 @@ export async function initTicketDetailPage() {
     const replyError = document.getElementById('reply-error');
     const sendReplyBtn = document.getElementById('send-reply-btn');
     const draftInput = document.getElementById('reply-draft-input');
+    const internalNote = document.getElementById('internal-note');
     const clearDraftBtn = document.getElementById('clear-draft-btn');
     const copyDraftBtn = document.getElementById('copy-draft-btn');
 
@@ -223,7 +224,10 @@ export async function initTicketDetailPage() {
                 toneClass: isStaffAuthor ? 'bg-primary/10 text-primary border-primary/25' : 'bg-base-200 text-base-content/75',
                 title: authorName,
                 time: formatFullDate(reply.created_at),
-                badges: [buildRolePill(role)],
+                badges: [
+                    buildRolePill(role),
+                    reply.is_internal ? el('span', { className: 'badge badge-warning badge-sm', text: t('internal_note') }) : null,
+                ].filter(Boolean),
                 body: reply.body || '',
                 actionNode: deleteAction,
             });
@@ -591,9 +595,10 @@ export async function initTicketDetailPage() {
         try {
             const response = await apiRequest(`/api/tickets/${ticketId}/replies`, {
                 method: 'POST',
-                body: { body },
+                body: internalNote?.checked ? { body, is_internal: true } : { body },
             });
             draftInput.value = '';
+            if (internalNote) internalNote.checked = false;
 
             if (response?.data) {
                 if (repliesPage === repliesLastPage && currentReplies.length < 50) {

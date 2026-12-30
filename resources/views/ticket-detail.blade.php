@@ -240,6 +240,10 @@
                                 placeholder="{{ __('ui.composer_placeholder') }}"
                                 class="textarea textarea-bordered w-full text-sm bg-base-100"
                             ></textarea>
+                            <label id="internal-note-row" class="hidden flex items-center gap-2 text-xs">
+                                <input id="internal-note" type="checkbox" class="checkbox checkbox-xs">
+                                <span>{{ __('ui.internal_note_label') }}</span>
+                            </label>
                             <div class="flex flex-wrap items-center justify-end gap-2">
                                 <button type="button" id="clear-draft-btn" class="btn btn-ghost btn-sm">{{ __('ui.clear') }}</button>
                                 <button type="button" id="copy-draft-btn" class="btn btn-ghost btn-sm">{{ __('ui.copy_draft') }}</button>
@@ -307,6 +311,8 @@
                             </button>
                         </form>
                     </section>
+
+                    @include('partials.ticket-extras')
 
                     <section id="similar-tickets-section" class="hidden saas-surface p-5 space-y-3" aria-label="{{ __('ui.similar_heading') }}">
                         <div class="flex items-center justify-between gap-2">

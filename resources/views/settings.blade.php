@@ -1,0 +1,38 @@
+@extends('layouts.app')
+
+@section('title', __('ui.settings_heading'))
+@section('page', 'settings')
+
+@section('content')
+<div class="min-h-screen flex bg-base-200">
+    @include('partials.sidebar', ['activeNav' => 'settings'])
+
+    <div class="flex-1 min-w-0 lg:ps-64 flex flex-col">
+        <header class="sticky top-0 z-20 h-14 px-4 sm:px-6 bg-base-100/90 backdrop-blur-md border-b saas-border flex items-center gap-3">
+            <button type="button" id="sidebar-open-btn" class="btn btn-ghost btn-sm btn-square lg:hidden" aria-label="{{ __('ui.open_menu') }}" aria-controls="app-sidebar" aria-expanded="false">☰</button>
+            <h1 class="text-sm font-semibold tracking-tight">{{ __('ui.settings_heading') }}</h1>
+        </header>
+
+        <main id="main-content" class="p-4 sm:p-6 space-y-5 max-w-3xl w-full">
+            <p id="settings-gate" class="hidden saas-surface p-5 text-sm">{{ __('ui.settings_admins_only') }}</p>
+
+            <div id="settings-content" class="hidden space-y-5">
+                <section class="saas-surface p-5 space-y-4" aria-label="{{ __('ui.teams_heading') }}">
+                    <h2 class="text-sm font-semibold">{{ __('ui.teams_heading') }}</h2>
+                    <form id="team-form" class="flex gap-2">
+                        <input id="team-name" type="text" required minlength="2" maxlength="100" dir="auto" placeholder="{{ __('ui.team_name') }}" aria-label="{{ __('ui.team_name') }}" class="input input-bordered input-sm h-9 flex-1 bg-base-100">
+                        <button type="submit" class="btn btn-primary btn-sm h-9">{{ __('ui.add_team') }}</button>
+                    </form>
+                    <ul id="teams-list" class="space-y-3"></ul>
+                </section>
+
+                <section class="saas-surface p-5 space-y-4" aria-label="{{ __('ui.audit_heading') }}">
+                    <h2 class="text-sm font-semibold">{{ __('ui.audit_heading') }}</h2>
+                    <ul id="audit-list" class="space-y-3 text-xs"></ul>
+                    <button type="button" id="audit-more" class="hidden btn btn-ghost btn-sm w-full">{{ __('ui.load_more') }}</button>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+@endsection
