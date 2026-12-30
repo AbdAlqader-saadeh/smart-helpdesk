@@ -54,7 +54,11 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **Attachments:** `/api/tickets/{ticket}/attachments` (2 MB; images, PDF, text, CSV), stored on the private disk.
 - **Audit log:** append-only; `GET /api/audit-logs` (admin), `GET /api/tickets/{ticket}/history` (staff).
 - **Search:** `GET /api/tickets?search=&status=&priority=&assignee=me|none|{id}&team_id=&overdue=1&sort=newest|oldest|updated`, counts at `GET /api/tickets/stats`.
-- **Admin page:** `/settings` (teams and audit log).
+- **CSAT:** the ticket owner rates a resolved or closed ticket once, `POST /api/tickets/{ticket}/rating`; staff see the average in `/api/tickets/stats`.
+- **Invitations and roles:** `POST /api/invitations` (admin), `POST /api/invitations/accept` (public, 7-day single-use link), `GET /api/users`, `PATCH /api/users/{user}`.
+- **Password reset:** `POST /api/forgot-password`, `POST /api/reset-password`; resetting signs out every device.
+- **Two-factor login:** `POST /api/two-factor`, `POST /api/two-factor/confirm`, `DELETE /api/two-factor`; login then also takes `code` (authenticator or recovery code).
+- **Pages:** `/settings` (members, invitations, teams, audit log), `/security` (two-factor).
 
 ## Tech Stack
 
@@ -512,7 +516,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **115 passed (867 assertions)**.
+Latest verified result: **123 passed (915 assertions)**.
 
 ## Security Notes
 

@@ -17,6 +17,18 @@
             <p id="settings-gate" class="hidden saas-surface p-5 text-sm">{{ __('ui.settings_admins_only') }}</p>
 
             <div id="settings-content" class="hidden space-y-5">
+                <section class="saas-surface p-5 space-y-4" aria-label="{{ __('ui.members_heading') }}">
+                    <h2 class="text-sm font-semibold">{{ __('ui.members_heading') }}</h2>
+                    <form id="invite-form" class="flex flex-wrap gap-2">
+                        <input id="invite-email" type="email" required dir="ltr" placeholder="{{ __('ui.email') }}" aria-label="{{ __('ui.email') }}" class="input input-bordered input-sm h-9 flex-1 bg-base-100">
+                        <select id="invite-role" aria-label="{{ __('ui.role') }}" class="select select-bordered select-sm h-9 bg-base-100"></select>
+                        <button type="submit" class="btn btn-primary btn-sm h-9">{{ __('ui.invite') }}</button>
+                    </form>
+                    <p id="invite-link" dir="ltr" class="hidden text-xs break-all select-all rounded-lg border saas-border p-2"></p>
+                    <ul id="invites-list" class="space-y-1 text-xs"></ul>
+                    <ul id="members-list" class="space-y-2 text-sm"></ul>
+                </section>
+
                 <section class="saas-surface p-5 space-y-4" aria-label="{{ __('ui.teams_heading') }}">
                     <h2 class="text-sm font-semibold">{{ __('ui.teams_heading') }}</h2>
                     <form id="team-form" class="flex gap-2">

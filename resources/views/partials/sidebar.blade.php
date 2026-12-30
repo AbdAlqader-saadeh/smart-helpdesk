@@ -98,6 +98,19 @@
                 <span>{{ __('ui.settings_heading') }}</span>
             </a>
 
+            <a
+                id="sidebar-security-link"
+                href="{{ route('security') }}"
+                @if (($activeNav ?? '') === 'security') aria-current="page" @endif
+                class="hidden flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 {{ ($activeNav ?? '') === 'security' ? 'bg-primary/10 text-primary' : 'text-base-content/75 hover:bg-base-300 hover:text-base-content' }}"
+            >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="11" width="16" height="10" rx="2"/>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+                <span>{{ __('ui.security_heading') }}</span>
+            </a>
+
             <button
                 type="button"
                 id="sidebar-signup-link"

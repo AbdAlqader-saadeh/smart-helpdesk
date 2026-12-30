@@ -15,6 +15,7 @@ Route::middleware('throttle:web')->group(function (): void {
     Route::get('/reset-password/{token}', fn (string $token) => view('account', ['mode' => 'reset', 'token' => $token]))->name('password.reset');
     Route::get('/invite/{token}', fn (string $token) => view('account', ['mode' => 'invite', 'token' => $token]))->name('invite');
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::view('/security', 'security')->name('security');
     Route::view('/settings', 'settings')->name('settings');
     Route::view('/assistant', 'assistant')->name('assistant');
     Route::view('/knowledge-base', 'knowledge-base')->name('knowledge-base');

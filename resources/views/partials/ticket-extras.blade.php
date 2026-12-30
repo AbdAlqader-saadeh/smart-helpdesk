@@ -11,6 +11,21 @@
     <dl id="sla-list" class="pt-1 space-y-1.5 text-xs"></dl>
 </section>
 
+<section id="csat-section" class="hidden saas-surface p-5 space-y-3" aria-label="{{ __('ui.csat_heading') }}">
+    <h2 class="text-xs font-medium uppercase tracking-wider text-base-content/55">{{ __('ui.csat_heading') }}</h2>
+    <p id="csat-result" dir="auto" class="hidden text-sm break-words"></p>
+    <form id="csat-form" class="hidden space-y-2">
+        <select id="csat-rating" required aria-label="{{ __('ui.csat_heading') }}" class="select select-bordered select-sm h-9 w-full bg-base-100">
+            <option value="">{{ __('ui.csat_choose') }}</option>
+            @for ($i = 5; $i >= 1; $i--)
+                <option value="{{ $i }}">{{ str_repeat('★', $i) }} ({{ $i }}/5)</option>
+            @endfor
+        </select>
+        <textarea id="csat-comment" maxlength="1000" rows="2" dir="auto" aria-label="{{ __('ui.csat_comment') }}" placeholder="{{ __('ui.csat_comment') }}" class="textarea textarea-bordered w-full text-sm bg-base-100"></textarea>
+        <button type="submit" class="btn btn-primary btn-sm w-full">{{ __('ui.csat_send') }}</button>
+    </form>
+</section>
+
 <section id="attachments-section" class="hidden saas-surface p-5 space-y-3" aria-label="{{ __('ui.attachments_heading') }}">
     <h2 class="text-xs font-medium uppercase tracking-wider text-base-content/55">{{ __('ui.attachments_heading') }}</h2>
     <ul id="attachments-list" class="space-y-1.5 text-xs"></ul>

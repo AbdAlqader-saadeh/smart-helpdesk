@@ -24,6 +24,7 @@ export async function initTicketExtras() {
     const isStaff = user.role === 'agent' || user.role === 'admin';
 
     initAttachments(base, user, isStaff);
+    initCsat(base, ticket, user);
 
     if (!isStaff) return;
 
@@ -33,6 +34,46 @@ export async function initTicketExtras() {
     // The properties form saves on its own; refresh when it does.
     document.getElementById('update-ticket-form')?.addEventListener('submit', () => {
         window.setTimeout(loadHistory, 1500);
+    });
+}
+
+function initCsat(base, ticket, user) {
+    const section = document.getElementById('csat-section');
+    const result = document.getElementById('csat-result');
+    const form = document.getElementById('csat-form');
+
+    const showResult = (csat) => {
+        result.textContent = `${'★'.repeat(csat.rating)} (${csat.rating}/5)${csat.comment ? ` · ${csat.comment}` : ''}`;
+        result.classList.remove('hidden');
+        form.classList.add('hidden');
+        section.classList.remove('hidden');
+    };
+
+    if (ticket.csat) {
+        showResult(ticket.csat);
+        return;
+    }
+
+    const finished = ticket.status === 'resolved' || ticket.status === 'closed';
+    if (!finished || user.role !== 'customer' || ticket.user_id !== user.id) return;
+
+    form.classList.remove('hidden');
+    section.classList.remove('hidden');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        try {
+            const response = await apiRequest(`${base}/rating`, {
+                method: 'POST',
+                body: {
+                    rating: Number(document.getElementById('csat-rating').value),
+                    comment: document.getElementById('csat-comment').value.trim() || null,
+                },
+            });
+            showResult(response.data.csat);
+            showToast(t('csat_thanks'), 'success');
+        } catch (error) {
+            fail(error);
+        }
     });
 }
 

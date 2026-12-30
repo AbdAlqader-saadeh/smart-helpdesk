@@ -166,7 +166,10 @@ export async function initDashboardPage() {
 
         const total = state.stats?.total ?? 0;
         if (statsScopeNote) {
-            statsScopeNote.textContent = t('total_count', { total });
+            const csat = state.stats?.csat;
+            statsScopeNote.textContent = csat?.count
+                ? `${t('total_count', { total })} · ${t('csat_average', { average: csat.average, count: csat.count })}`
+                : t('total_count', { total });
         }
         if (headerCount) {
             headerCount.textContent = String(total);

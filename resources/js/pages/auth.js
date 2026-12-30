@@ -47,6 +47,8 @@ export function initAuthPage() {
         confirmGroup?.classList.toggle('hidden', !isRegister);
         registerNote?.classList.toggle('hidden', !isRegister);
         companyGroup?.classList.toggle('hidden', !isRegister);
+        document.getElementById('forgot-link')?.classList.toggle('hidden', isRegister);
+        if (isRegister) document.getElementById('field-code-group')?.classList.add('hidden');
 
         if (nameInput) nameInput.required = isRegister;
         if (confirmInput) confirmInput.required = isRegister;
@@ -103,6 +105,7 @@ export function initAuthPage() {
                 : {
                       email: emailInput?.value.trim() || '',
                       password: passwordInput?.value || '',
+                      code: document.getElementById('auth-code')?.value.trim() || '',
                       device_name: 'web-dashboard',
                   };
 
@@ -124,6 +127,7 @@ export function initAuthPage() {
                 errorAlert.classList.remove('hidden');
             }
             if (error instanceof ApiError && error.errors) {
+                if (error.errors.code) document.getElementById('field-code-group')?.classList.remove('hidden');
                 for (const [field, messages] of Object.entries(error.errors)) {
                     const target = document.querySelector(`[data-field-error="${field}"]`);
                     if (target && Array.isArray(messages) && messages.length > 0) {

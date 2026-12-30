@@ -136,6 +136,14 @@
                 <p data-field-error="password" class="hidden text-xs text-error"></p>
             </div>
 
+            <div id="field-code-group" class="hidden space-y-1.5">
+                <label for="auth-code" class="block text-xs font-medium text-base-content/80">{{ __('ui.two_factor_code') }}</label>
+                <input id="auth-code" name="code" type="text" maxlength="20" autocomplete="one-time-code" dir="ltr" class="input input-bordered w-full input-sm h-9 bg-base-100">
+                <p data-field-error="code" class="hidden text-xs text-error"></p>
+            </div>
+
+            <a id="forgot-link" href="{{ route('password.request') }}" class="block text-xs link text-base-content/60">{{ __('ui.forgot_password') }}</a>
+
             <div id="field-password-confirm-group" class="hidden space-y-1.5">
                 <label for="auth-password-confirmation" class="block text-xs font-medium text-base-content/80">{{ __('ui.confirm_password') }}</label>
                 <input

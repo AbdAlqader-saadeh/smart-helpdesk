@@ -83,6 +83,74 @@ export async function initSettingsPage() {
         }
     });
 
+    const roleOptions = () => ['customer', 'agent', 'admin'].map((role) => el('option', { value: role, text: translateRole(role) }));
+    const inviteRole = document.getElementById('invite-role');
+    roleOptions().forEach((option) => inviteRole.appendChild(option));
+    inviteRole.value = 'agent';
+
+    const members = document.getElementById('members-list');
+    const invites = document.getElementById('invites-list');
+    let memberPage = 0;
+
+    const memberItem = (member) => {
+        const select = el('select', { className: 'select select-bordered select-xs', 'aria-label': `${t('change_role')} ${member.name}` }, roleOptions());
+        select.value = member.role;
+        select.disabled = member.id === user.id;
+        select.addEventListener('change', () => {
+            apiRequest(`/api/users/${member.id}`, { method: 'PATCH', body: { role: select.value } })
+                .then(() => {
+                    showToast(t('role_saved'), 'success');
+                    return load();
+                })
+                .catch(fail);
+        });
+
+        return el('li', { className: 'flex items-center justify-between gap-2' }, [
+            el('div', { className: 'min-w-0' }, [
+                el('p', { dir: 'auto', className: 'truncate', text: member.name }),
+                el('p', { dir: 'ltr', className: 'truncate text-xs text-base-content/55', text: member.email }),
+            ]),
+            select,
+        ]);
+    };
+
+    const loadMembers = async () => {
+        const response = await apiRequest(`/api/users?page=${++memberPage}`);
+        response.data.forEach((member) => members.appendChild(memberItem(member)));
+        if (memberPage < response.last_page) await loadMembers();
+    };
+
+    const loadInvites = async () => {
+        const { data } = await apiRequest('/api/invitations');
+        clear(invites);
+        data.forEach((invite) => {
+            invites.appendChild(el('li', { className: 'flex items-center justify-between gap-2' }, [
+                el('span', { dir: 'ltr', className: 'truncate', text: `${invite.email} · ${translateRole(invite.role)}` }),
+                el('button', {
+                    type: 'button',
+                    className: 'btn btn-ghost btn-xs text-error',
+                    text: t('cancel_invite'),
+                    onClick: () => apiRequest(`/api/invitations/${invite.id}`, { method: 'DELETE' }).then(loadInvites).catch(fail),
+                }),
+            ]));
+        });
+    };
+
+    document.getElementById('invite-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = document.getElementById('invite-email');
+        try {
+            const response = await apiRequest('/api/invitations', { method: 'POST', body: { email: email.value.trim(), role: inviteRole.value } });
+            email.value = '';
+            const link = document.getElementById('invite-link');
+            link.textContent = response.url;
+            link.classList.remove('hidden');
+            await loadInvites();
+        } catch (error) {
+            fail(error);
+        }
+    });
+
     const auditList = document.getElementById('audit-list');
     const more = document.getElementById('audit-more');
     let page = 0;
@@ -94,5 +162,5 @@ export async function initSettingsPage() {
     };
     more?.addEventListener('click', () => loadAudit().catch(fail));
 
-    await Promise.all([load(), loadAudit()]).catch(fail);
+    await Promise.all([load(), loadMembers(), loadInvites(), loadAudit()]).catch(fail);
 }

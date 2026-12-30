@@ -2,10 +2,12 @@ import './bootstrap';
 import { initLocaleSwitcher } from './lib/i18n';
 import { initSidebar } from './lib/sidebar';
 import { initTheme } from './lib/theme';
+import { initAccountPage } from './pages/account';
 import { initAssistantPage } from './pages/assistant';
 import { initAuthPage } from './pages/auth';
 import { initDashboardPage } from './pages/dashboard';
 import { initKnowledgeBasePage } from './pages/knowledgeBase';
+import { initSecurityPage } from './pages/security';
 import { initSettingsPage } from './pages/settings';
 import { initTicketDetailPage } from './pages/ticketDetail';
 import { initTicketExtras } from './pages/ticketExtras';
@@ -23,6 +25,10 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (page === 'ticket-detail') {
         initTicketDetailPage();
         initTicketExtras();
+    } else if (page === 'account') {
+        initAccountPage();
+    } else if (page === 'security') {
+        initSecurityPage();
     } else if (page === 'settings') {
         initSettingsPage();
     } else if (page === 'assistant') {
