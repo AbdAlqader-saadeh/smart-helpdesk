@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Observers\AuditObserver;
 use App\Observers\BroadcastObserver;
+use App\Observers\QualityScoreObserver;
 use App\Observers\TicketSlaObserver;
 use App\Observers\WebhookObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
-#[ObservedBy([TicketSlaObserver::class, AuditObserver::class, WebhookObserver::class, BroadcastObserver::class])]
+#[ObservedBy([TicketSlaObserver::class, AuditObserver::class, WebhookObserver::class, BroadcastObserver::class, QualityScoreObserver::class])]
 class Ticket extends Model
 {
     use BelongsToOrganization;
@@ -64,6 +65,7 @@ class Ticket extends Model
             'resolution_due_at' => 'datetime',
             'resolved_at' => 'datetime',
             'csat_rating' => 'integer',
+            'auto_replied_at' => 'datetime',
             'csat_submitted_at' => 'datetime',
             'resolution_breached_at' => 'datetime',
         ];

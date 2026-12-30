@@ -494,7 +494,7 @@ class AiTicketService
      *
      * @param  array<string, mixed>  $body
      */
-    private function extractOutputText(array $body): string
+    public function extractOutputText(array $body): string
     {
         $steps = $body['steps'] ?? null;
         if (! is_array($steps)) {

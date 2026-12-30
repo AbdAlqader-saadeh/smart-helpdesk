@@ -204,7 +204,7 @@ export async function initTicketDetailPage() {
 
         for (const reply of currentReplies) {
             const role = reply.author?.role || 'customer';
-            const authorName = reply.author?.name || t('unknown');
+            const authorName = reply.is_automated ? t('ai_assistant') : reply.author?.name || t('unknown');
             const isStaffAuthor = role === 'agent' || role === 'admin';
             const deleteAction = isAdminUser()
                 ? el('button', {
@@ -221,11 +221,11 @@ export async function initTicketDetailPage() {
 
             nodes.push({
                 iconName: 'user',
-                toneClass: isStaffAuthor ? 'bg-primary/10 text-primary border-primary/25' : 'bg-base-200 text-base-content/75',
+                toneClass: isStaffAuthor || reply.is_automated ? 'bg-primary/10 text-primary border-primary/25' : 'bg-base-200 text-base-content/75',
                 title: authorName,
                 time: formatFullDate(reply.created_at),
                 badges: [
-                    buildRolePill(role),
+                    reply.is_automated ? el('span', { className: 'badge badge-info badge-sm', text: t('automated_reply') }) : buildRolePill(role),
                     reply.is_internal ? el('span', { className: 'badge badge-warning badge-sm', text: t('internal_note') }) : null,
                 ].filter(Boolean),
                 body: reply.body || '',

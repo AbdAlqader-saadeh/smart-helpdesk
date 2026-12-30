@@ -72,6 +72,10 @@ class AnalyzeTicketJob implements ShouldQueue
 
         $this->ticket->forceFill($attributes)->save();
 
+        if ($this->ticket->organization->auto_reply_enabled) {
+            AutoReplyJob::dispatch($this->ticket->id)->afterCommit();
+        }
+
         if (in_array($finalPriority, ['high', 'urgent'], true)) {
             SendHighPriorityTicketNotificationJob::dispatch($this->ticket)->afterCommit();
         }

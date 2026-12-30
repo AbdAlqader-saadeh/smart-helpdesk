@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiAutomationController;
 use App\Http\Controllers\AiUsageController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AssistantController;
@@ -97,6 +98,11 @@ Route::middleware(['throttle:api', 'mcp.reject'])->group(function (): void {
         Route::post('/tickets/{ticket}/agent/actions/{action}/reject', [TicketAgentController::class, 'reject'])->whereNumber('action');
 
         Route::post('/tickets/{ticket}/rating', [TicketController::class, 'rate']);
+
+        Route::get('/ai-automation', [AiAutomationController::class, 'show']);
+        Route::put('/ai-automation', [AiAutomationController::class, 'update']);
+        Route::post('/tickets/{ticket}/auto-reply', [AiAutomationController::class, 'feedback']);
+        Route::get('/tickets/{ticket}/quality-score', [AiAutomationController::class, 'qualityScore']);
 
         Route::get('/tickets/stats', [TicketController::class, 'stats']);
         Route::apiResource('tickets', TicketController::class);

@@ -24,7 +24,7 @@ class TicketReply extends Model
 
     protected function casts(): array
     {
-        return ['is_internal' => 'boolean'];
+        return ['is_internal' => 'boolean', 'is_automated' => 'boolean'];
     }
 
     /**
