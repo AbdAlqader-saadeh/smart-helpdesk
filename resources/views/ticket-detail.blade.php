@@ -223,6 +223,18 @@
                         </div>
                     </section>
 
+                    <section id="agent-section" class="hidden ai-card p-5 sm:p-6 space-y-4" aria-label="{{ __('ui.agent_heading') }}">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-sm font-semibold">{{ __('ui.agent_heading') }}</h2>
+                                <p class="text-[11px] text-base-content/60">{{ __('ui.agent_subheading') }}</p>
+                            </div>
+                            <button type="button" id="agent-run-btn" class="btn btn-primary btn-sm">{{ __('ui.agent_run') }}</button>
+                        </div>
+                        <p id="agent-summary" dir="auto" class="hidden text-sm whitespace-pre-wrap break-words"></p>
+                        <ul id="agent-actions" class="space-y-3"></ul>
+                    </section>
+
                     <section id="reply-composer-section" class="saas-surface p-5 sm:p-6 space-y-3" aria-label="{{ __('ui.composer_heading') }}">
                         <div class="flex items-center justify-between gap-2">
                             <label for="reply-draft-input" class="text-xs font-medium uppercase tracking-wider text-base-content/55">{{ __('ui.composer_heading') }}</label>

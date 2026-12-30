@@ -58,6 +58,7 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **Invitations and roles:** `POST /api/invitations` (admin), `POST /api/invitations/accept` (public, 7-day single-use link), `GET /api/users`, `PATCH /api/users/{user}`.
 - **Password reset:** `POST /api/forgot-password`, `POST /api/reset-password`; resetting signs out every device.
 - **Two-factor login:** `POST /api/two-factor`, `POST /api/two-factor/confirm`, `DELETE /api/two-factor`; login then also takes `code` (authenticator or recovery code).
+- **AI agent:** `POST /api/tickets/{ticket}/agent` (staff) lets Gemini search the knowledge base and similar tickets, then propose a reply, note, priority, status or team. Nothing changes until `POST .../agent/actions/{id}/approve` (or `/reject`). Set `GEMINI_AGENT_BASE_URL` to override the `v1beta` endpoint.
 - **Pages:** `/settings` (members, invitations, teams, audit log), `/security` (two-factor).
 
 ## Tech Stack
@@ -516,7 +517,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **123 passed (915 assertions)**.
+Latest verified result: **126 passed (935 assertions)**.
 
 ## Security Notes
 

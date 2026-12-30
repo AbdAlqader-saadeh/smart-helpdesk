@@ -1,7 +1,7 @@
 import { ApiError, apiRequest, fetchCurrentUser, getToken } from '../lib/api';
 import { auditItem } from '../lib/audit';
 import { clear, el, formatFullDate } from '../lib/dom';
-import { t } from '../lib/i18n';
+import { t, translatePriority, translateStatus } from '../lib/i18n';
 import { showToast } from '../lib/toast';
 
 const fail = (error) => showToast(error instanceof ApiError ? error.message : t('action_failed'), 'error');
@@ -30,11 +30,93 @@ export async function initTicketExtras() {
 
     document.getElementById('internal-note-row')?.classList.remove('hidden');
     const loadHistory = initHistory(base);
+    initAgent(base);
     await initAssignment(base, ticket, loadHistory).catch(fail);
     // The properties form saves on its own; refresh when it does.
     document.getElementById('update-ticket-form')?.addEventListener('submit', () => {
         window.setTimeout(loadHistory, 1500);
     });
+}
+
+/** The AI agent card: run it, then approve or reject each proposal. */
+function initAgent(base) {
+    const section = document.getElementById('agent-section');
+    const button = document.getElementById('agent-run-btn');
+    const summary = document.getElementById('agent-summary');
+    const list = document.getElementById('agent-actions');
+    if (!section) return;
+    section.classList.remove('hidden');
+
+    const teamNames = apiRequest('/api/teams')
+        .then(({ data }) => new Map(data.map((team) => [team.id, team.name])))
+        .catch(() => new Map());
+
+    const item = (action, teams) => {
+        const { body, priority, status, team_id: teamId } = action.arguments;
+        const pending = action.status === 'pending';
+        const value = priority ? translatePriority(priority) : status ? translateStatus(status) : teams.get(teamId) || `#${teamId}`;
+        const editor = body !== undefined
+            ? el('textarea', { rows: 4, dir: 'auto', maxlength: 4000, 'aria-label': t(`agent_${action.type}`), className: 'textarea textarea-bordered w-full text-sm bg-base-100' })
+            : null;
+        if (editor) {
+            editor.value = body;
+            editor.readOnly = !pending;
+        }
+
+        const decide = (decision) => async (event) => {
+            event.target.disabled = true;
+            try {
+                await apiRequest(`${base}/agent/actions/${action.id}/${decision}`, {
+                    method: 'POST',
+                    body: editor && decision === 'approve' ? { body: editor.value } : {},
+                });
+                // Approved changes show across the page, so reload it.
+                if (decision === 'approve') window.location.reload();
+                else await load();
+            } catch (error) {
+                event.target.disabled = false;
+                fail(error);
+            }
+        };
+
+        return el('li', { className: 'rounded-lg border saas-border bg-base-100/80 p-3 space-y-2' }, [
+            el('p', { className: 'text-xs font-semibold', text: editor ? t(`agent_${action.type}`) : `${t(`agent_${action.type}`)}: ${value}` }),
+            editor,
+            pending
+                ? el('div', { className: 'flex gap-2 justify-end' }, [
+                      el('button', { type: 'button', className: 'btn btn-ghost btn-xs', text: t('agent_reject'), onClick: decide('reject') }),
+                      el('button', { type: 'button', className: 'btn btn-primary btn-xs', text: t('agent_approve'), onClick: decide('approve') }),
+                  ])
+                : el('p', { className: 'text-[11px] text-base-content/55', text: t(`agent_status_${action.status}`) }),
+        ]);
+    };
+
+    const render = async (run) => {
+        const teams = await teamNames;
+        clear(list);
+        summary.classList.toggle('hidden', !run?.summary);
+        summary.textContent = run?.summary || '';
+        (run?.actions || []).forEach((action) => list.appendChild(item(action, teams)));
+        if (run && run.actions.length === 0) list.appendChild(el('li', { className: 'text-xs text-base-content/55', text: t('agent_no_actions') }));
+    };
+
+    const load = async () => render((await apiRequest(`${base}/agent`)).data);
+
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        const label = button.textContent;
+        button.textContent = t('agent_running');
+        try {
+            await render((await apiRequest(`${base}/agent`, { method: 'POST' })).data);
+        } catch (error) {
+            fail(error);
+        } finally {
+            button.disabled = false;
+            button.textContent = label;
+        }
+    });
+
+    load().catch(fail);
 }
 
 function initCsat(base, ticket, user) {
