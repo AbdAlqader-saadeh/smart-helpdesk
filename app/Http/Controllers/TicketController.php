@@ -10,6 +10,7 @@ use App\Http\Resources\TicketResource;
 use App\Jobs\AnalyzeTicketJob;
 use App\Jobs\GenerateTicketEmbeddingJob;
 use App\Models\Ticket;
+use App\Services\SimilarTickets;
 use App\Services\AiTicketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -142,56 +143,11 @@ class TicketController extends Controller
     /**
      * Display up to three most similar tickets using cosine similarity.
      */
-    public function similar(Request $request, Ticket $ticket): JsonResponse
+    public function similar(Request $request, Ticket $ticket, SimilarTickets $similarTickets): JsonResponse
     {
         Gate::authorize('viewSimilar', $ticket);
 
-        $sourceEmbedding = $ticket->embedding;
-        if (! is_array($sourceEmbedding) || $sourceEmbedding === []) {
-            return response()->json(['data' => []]);
-        }
-
-        $dimensions = count($sourceEmbedding);
-        $sourceModel = $ticket->embedding_model;
-        $threshold = max(-1.0, min(1.0, (float) config('services.gemini.similarity_threshold', 0.70)));
-        $ranked = [];
-
-        Ticket::query()
-            ->where('organization_id', $ticket->organization_id)
-            ->whereKeyNot($ticket->getKey())
-            ->whereNotNull('embedding')
-            ->with('assignee:id,name')
-            ->chunkById(200, function ($candidates) use ($sourceEmbedding, $dimensions, $sourceModel, $threshold, &$ranked): void {
-                foreach ($candidates as $candidate) {
-                    $candidateEmbedding = $candidate->embedding;
-                    if (! is_array($candidateEmbedding) || count($candidateEmbedding) !== $dimensions) {
-                        continue;
-                    }
-
-                    if ($sourceModel !== null && $candidate->embedding_model !== null && $candidate->embedding_model !== $sourceModel) {
-                        continue;
-                    }
-
-                    $score = AiTicketService::cosineSimilarity($sourceEmbedding, $candidateEmbedding);
-                    if ($score < $threshold) {
-                        continue;
-                    }
-
-                    $ranked[] = [
-                        'ticket' => $candidate,
-                        'score' => $score,
-                    ];
-                }
-
-                usort(
-                    $ranked,
-                    static fn (array $a, array $b): int => $b['score'] <=> $a['score'] ?: $a['ticket']->id <=> $b['ticket']->id
-                );
-
-                if (count($ranked) > 3) {
-                    $ranked = array_slice($ranked, 0, 3);
-                }
-            });
+        $ranked = $similarTickets->for($ticket);
 
         $data = array_map(static function (array $entry) use ($request): array {
             $payload = (new TicketResource($entry['ticket']))->resolve($request);

@@ -45,6 +45,8 @@ return [
         'rag_top_k' => (int) env('RAG_TOP_K', 4),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1'),
         'timeout' => (int) env('GEMINI_TIMEOUT', 30),
+        // Google documents function calling on v1beta.
+        'agent_base_url' => env('GEMINI_AGENT_BASE_URL', env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta')),
     ],
 
     'telegram' => [

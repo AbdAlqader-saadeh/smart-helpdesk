@@ -83,6 +83,14 @@ class TicketPolicy
     }
 
     /**
+     * The agent reads internal data and proposes changes: staff only.
+     */
+    public function useAgent(User $user, Ticket $ticket): bool
+    {
+        return $user->isAgent();
+    }
+
+    /**
      * Only the customer who opened a finished ticket may rate it, and only once.
      */
     public function rate(User $user, Ticket $ticket): bool

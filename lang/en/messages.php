@@ -10,6 +10,8 @@ return [
     'reset_done' => 'Your password has been changed. You can sign in now.',
     'two_factor_required' => 'Enter the code from your authenticator app.',
     'two_factor_invalid' => 'That code is not valid.',
+    'agent_unavailable' => 'The AI agent is unavailable right now. Please try again shortly.',
+    'action_already_decided' => 'This suggestion has already been decided.',
     'too_many_attachments' => 'This ticket already has the maximum number of attachments.',
     'invalid_credentials' => 'The provided credentials are incorrect.',
     'payload_too_large' => 'Request payload is too large.',

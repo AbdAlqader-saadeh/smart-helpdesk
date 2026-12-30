@@ -7,6 +7,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\KnowledgeArticleController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TicketAgentController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketReplyController;
@@ -60,6 +61,11 @@ Route::middleware('throttle:api')->group(function (): void {
             Route::delete('/tickets/{ticket}/replies/{reply}', [TicketReplyController::class, 'destroy'])
                 ->name('tickets.replies.destroy');
         });
+
+        Route::get('/tickets/{ticket}/agent', [TicketAgentController::class, 'show']);
+        Route::post('/tickets/{ticket}/agent', [TicketAgentController::class, 'store'])->middleware('throttle:summarize');
+        Route::post('/tickets/{ticket}/agent/actions/{action}/approve', [TicketAgentController::class, 'approve'])->whereNumber('action');
+        Route::post('/tickets/{ticket}/agent/actions/{action}/reject', [TicketAgentController::class, 'reject'])->whereNumber('action');
 
         Route::post('/tickets/{ticket}/rating', [TicketController::class, 'rate']);
 
