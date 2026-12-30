@@ -1,0 +1,53 @@
+<?php
+
+return [
+    'confirmed' => 'تأكيد حقل :attribute غير مطابق.',
+    'email' => 'يجب أن يكون حقل :attribute بريداً إلكترونياً صالحاً.',
+    'in' => 'القيمة المختارة لحقل :attribute غير صالحة.',
+    'max' => [
+        'array' => 'يجب ألا يحتوي حقل :attribute على أكثر من :max عنصر.',
+        'numeric' => 'يجب ألا تتجاوز قيمة حقل :attribute :max.',
+        'string' => 'يجب ألا يتجاوز طول حقل :attribute :max حرف.',
+    ],
+    'min' => [
+        'array' => 'يجب أن يحتوي حقل :attribute على الأقل على :min عنصر.',
+        'numeric' => 'يجب أن تكون قيمة حقل :attribute على الأقل :min.',
+        'string' => 'يجب أن يحتوي حقل :attribute على :min أحرف على الأقل.',
+    ],
+    'missing' => 'غير مسموح بإرسال حقل :attribute.',
+    'password' => [
+        'letters' => 'يجب أن يحتوي حقل :attribute على حرف واحد على الأقل.',
+        'mixed' => 'يجب أن يحتوي حقل :attribute على حرف كبير وحرف صغير على الأقل.',
+        'numbers' => 'يجب أن يحتوي حقل :attribute على رقم واحد على الأقل.',
+        'symbols' => 'يجب أن يحتوي حقل :attribute على رمز واحد على الأقل.',
+        'uncompromised' => 'كلمة المرور هذه ظهرت في تسريب بيانات، يرجى اختيار كلمة مرور أخرى.',
+    ],
+    'required' => 'حقل :attribute مطلوب.',
+    'string' => 'يجب أن يكون حقل :attribute نصاً.',
+    'unique' => 'قيمة حقل :attribute مستخدمة مسبقاً.',
+
+    'attributes' => [
+        'name' => 'الاسم الكامل',
+        'email' => 'البريد الإلكتروني',
+        'password' => 'كلمة المرور',
+        'password_confirmation' => 'تأكيد كلمة المرور',
+        'device_name' => 'اسم الجهاز',
+        'title' => 'العنوان',
+        'description' => 'الوصف',
+        'category' => 'التصنيف',
+        'status' => 'الحالة',
+        'priority' => 'الأولوية',
+        'suggested_reply' => 'الرد المقترح',
+        'role' => 'الصلاحية',
+        'user_id' => 'المستخدم',
+        'embedding' => 'المتجه الدلالي',
+        'email_verified_at' => 'تاريخ التحقق من البريد',
+        'remember_token' => 'رمز التذكر',
+        'question' => 'السؤال',
+        'body' => 'المحتوى',
+        'locale' => 'اللغة',
+        'is_published' => 'حالة النشر',
+        'ticket_id' => 'رقم التذكرة',
+        'context' => 'السياق',
+    ],
+];

@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class TicketReply extends Model
+{
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'body',
+    ];
+
+    /**
+     * Register model lifecycle hooks to keep ticket summary caches fresh.
+     */
+    protected static function booted(): void
+    {
+        $invalidate = static function (self $reply): void {
+            Ticket::forgetSummaryCache((int) $reply->ticket_id);
+        };
+
+        static::created($invalidate);
+        static::updated($invalidate);
+        static::deleted($invalidate);
+    }
+
+    /**
+     * Get the ticket that owns this reply.
+     */
+    public function ticket(): BelongsTo
+    {
+        return $this->belongsTo(Ticket::class);
+    }
+
+    /**
+     * Get the user who authored this reply.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
+
+class Ticket extends Model
+{
+    public const STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
+
+    public const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
+
+    public const SENTIMENTS = ['positive', 'neutral', 'negative', 'angry'];
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'title',
+        'description',
+        'category',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'embedding',
+        'embedding_model',
+        'priority_set_by_agent',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'embedding' => 'array',
+            'priority_set_by_agent' => 'boolean',
+        ];
+    }
+
+    /**
+     * Raise a priority value by one level, capped at the highest priority.
+     */
+    public static function raisePriority(string $priority): string
+    {
+        $index = array_search($priority, self::PRIORITIES, true);
+        if ($index === false) {
+            return $priority;
+        }
+
+        return self::PRIORITIES[min(count(self::PRIORITIES) - 1, $index + 1)];
+    }
+
+    /**
+     * Return whichever of two priority levels is higher.
+     */
+    public static function maxPriority(string $current, string $proposed): string
+    {
+        $currentIndex = array_search($current, self::PRIORITIES, true);
+        $proposedIndex = array_search($proposed, self::PRIORITIES, true);
+
+        if ($currentIndex === false) {
+            return $proposed;
+        }
+        if ($proposedIndex === false) {
+            return $current;
+        }
+
+        return self::PRIORITIES[max($currentIndex, $proposedIndex)];
+    }
+
+    /**
+     * Build the cache key for a localized ticket conversation summary.
+     */
+    public static function summaryCacheKey(int $ticketId, string $locale): string
+    {
+        $normalizedLocale = $locale === 'ar' ? 'ar' : 'en';
+
+        return "ticket_summary:{$ticketId}:{$normalizedLocale}";
+    }
+
+    /**
+     * Invalidate cached conversation summaries across supported locales.
+     */
+    public static function forgetSummaryCache(int $ticketId): void
+    {
+        Cache::forget(self::summaryCacheKey($ticketId, 'en'));
+        Cache::forget(self::summaryCacheKey($ticketId, 'ar'));
+    }
+
+    /**
+     * Get the user that owns the ticket.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the replies associated with the ticket in chronological order.
+     */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(TicketReply::class)->orderBy('created_at')->orderBy('id');
+    }
+}

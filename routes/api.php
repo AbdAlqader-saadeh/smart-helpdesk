@@ -1,0 +1,49 @@
+<?php
+
+use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KnowledgeArticleController;
+use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TicketReplyController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('throttle:api')->group(function (): void {
+    Route::post('/register', [AuthController::class, 'register'])
+        ->middleware('throttle:register');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:login');
+
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::post('/logout', [AuthController::class, 'logout']);
+
+        Route::get('/user', function (Request $request) {
+            return $request->user();
+        });
+
+        Route::post('/assistant/ask', [AssistantController::class, 'ask'])
+            ->middleware('throttle:assistant')
+            ->name('assistant.ask');
+
+        Route::apiResource('knowledge-articles', KnowledgeArticleController::class);
+
+        Route::get('/tickets/{ticket}/similar', [TicketController::class, 'similar'])
+            ->name('tickets.similar');
+
+        Route::post('/tickets/{ticket}/summarize', [TicketController::class, 'summarize'])
+            ->middleware('throttle:summarize')
+            ->name('tickets.summarize');
+
+        Route::scopeBindings()->group(function (): void {
+            Route::get('/tickets/{ticket}/replies', [TicketReplyController::class, 'index'])
+                ->name('tickets.replies.index');
+            Route::post('/tickets/{ticket}/replies', [TicketReplyController::class, 'store'])
+                ->name('tickets.replies.store');
+            Route::delete('/tickets/{ticket}/replies/{reply}', [TicketReplyController::class, 'destroy'])
+                ->name('tickets.replies.destroy');
+        });
+
+        Route::apiResource('tickets', TicketController::class);
+    });
+});
