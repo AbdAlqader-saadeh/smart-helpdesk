@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -72,6 +73,7 @@ class TeamController extends Controller
         ]);
 
         $team->members()->syncWithoutDetaching([$data['user_id']]);
+        AuditLog::record('team.member_added', $team, ['user_id' => (int) $data['user_id']]);
 
         return response()->json(['data' => $team->load('members:id,name,role')]);
     }
@@ -79,7 +81,9 @@ class TeamController extends Controller
     public function removeMember(Request $request, Team $team, int $user): Response
     {
         abort_unless($request->user()->isAdmin(), 403);
-        $team->members()->detach($user);
+        if ($team->members()->detach($user)) {
+            AuditLog::record('team.member_removed', $team, ['user_id' => $user]);
+        }
 
         return response()->noContent();
     }

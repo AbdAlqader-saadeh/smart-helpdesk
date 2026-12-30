@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Jobs\SendHighPriorityTicketNotificationJob;
+use App\Models\AuditLog;
 use App\Models\Ticket;
 use Illuminate\Console\Command;
 
@@ -23,6 +24,7 @@ class CheckTicketSla extends Command
             ->where('first_response_due_at', '<', $now)
             ->eachById(function (Ticket $ticket) use ($now): void {
                 $ticket->forceFill(['response_breached_at' => $now])->saveQuietly();
+                AuditLog::record('ticket.response_breached', $ticket);
                 $this->notifyStaff($ticket);
             });
 
@@ -38,7 +40,11 @@ class CheckTicketSla extends Command
                 }
 
                 // Quietly: escalating must not push the missed deadline into the future.
+                $before = $ticket->priority;
                 $ticket->forceFill($attributes)->saveQuietly();
+                AuditLog::record('ticket.resolution_breached', $ticket, $before === $ticket->priority
+                    ? []
+                    : ['priority' => ['from' => $before, 'to' => $ticket->priority]]);
                 $this->notifyStaff($ticket);
             });
 

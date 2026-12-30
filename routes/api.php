@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KnowledgeArticleController;
 use App\Http\Controllers\TeamController;
@@ -53,6 +54,8 @@ Route::middleware('throttle:api')->group(function (): void {
         Route::apiResource('tickets', TicketController::class);
 
         Route::get('/staff', [TeamController::class, 'staff']);
+        Route::get('/audit-logs', [AuditLogController::class, 'index']);
+        Route::get('/tickets/{ticket}/history', [AuditLogController::class, 'ticket']);
         Route::apiResource('teams', TeamController::class)->only(['index', 'store', 'destroy']);
         Route::post('/teams/{team}/members', [TeamController::class, 'addMember']);
         Route::delete('/teams/{team}/members/{user}', [TeamController::class, 'removeMember'])->whereNumber('user');
