@@ -10,6 +10,7 @@ use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketReplyController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -64,6 +65,12 @@ Route::middleware('throttle:api')->group(function (): void {
 
         Route::get('/tickets/stats', [TicketController::class, 'stats']);
         Route::apiResource('tickets', TicketController::class);
+
+        Route::middleware('throttle:register')->group(function (): void {
+            Route::post('/two-factor', [TwoFactorController::class, 'store']);
+            Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm']);
+            Route::delete('/two-factor', [TwoFactorController::class, 'destroy']);
+        });
 
         Route::get('/users', [UserController::class, 'index']);
         Route::patch('/users/{user}', [UserController::class, 'update'])->whereNumber('user');

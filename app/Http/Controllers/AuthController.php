@@ -72,6 +72,17 @@ class AuthController extends Controller
             ]);
         }
 
+        // Asked only after the password is right, so it reveals nothing to a guesser.
+        if ($user->hasTwoFactor()) {
+            $code = $validated['code'] ?? '';
+
+            if ($code === '' || ! $user->consumeTwoFactorCode($code)) {
+                throw ValidationException::withMessages([
+                    'code' => [__($code === '' ? 'messages.two_factor_required' : 'messages.two_factor_invalid')],
+                ]);
+            }
+        }
+
         $tokenName = $validated['device_name'] ?? 'auth_token';
         $token = $user->createToken($tokenName, ['*'], $this->tokenExpiresAt())->plainTextToken;
 

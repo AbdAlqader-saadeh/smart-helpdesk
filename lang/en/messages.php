@@ -8,6 +8,8 @@ return [
     'reset_link_sent' => 'If that email has an account, a reset link has been sent.',
     'reset_invalid' => 'This reset link is invalid or has expired.',
     'reset_done' => 'Your password has been changed. You can sign in now.',
+    'two_factor_required' => 'Enter the code from your authenticator app.',
+    'two_factor_invalid' => 'That code is not valid.',
     'too_many_attachments' => 'This ticket already has the maximum number of attachments.',
     'invalid_credentials' => 'The provided credentials are incorrect.',
     'payload_too_large' => 'Request payload is too large.',
