@@ -11,6 +11,7 @@ use App\Services\AiTicketService;
 use App\Services\KnowledgeBaseService;
 use Database\Seeders\KnowledgeArticleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request as HttpClientRequest;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
@@ -144,9 +145,9 @@ class RagAssistantTest extends TestCase
     {
         $service = $this->app->make(KnowledgeBaseService::class);
 
-        $english = str_repeat("Paragraph one explains billing retries cleanly. ", 12)
+        $english = str_repeat('Paragraph one explains billing retries cleanly. ', 12)
             ."\n\n"
-            .str_repeat("Paragraph two explains invoice copies cleanly. ", 12);
+            .str_repeat('Paragraph two explains invoice copies cleanly. ', 12);
 
         $enChunks = $service->splitIntoChunks($english, 250, 40);
         $this->assertGreaterThan(1, count($enChunks));
@@ -194,7 +195,7 @@ class RagAssistantTest extends TestCase
         ]);
 
         // Reset HTTP factory for the second fake.
-        $this->app->forgetInstance(\Illuminate\Http\Client\Factory::class);
+        $this->app->forgetInstance(Factory::class);
         Http::clearResolvedInstances();
         Http::fake(['*' => Http::response(['error' => 'fail'], 500)]);
 
@@ -315,7 +316,7 @@ class RagAssistantTest extends TestCase
 
         // If Gemini returns found=true with ONLY hallucinated citation IDs, downgrade to found=false.
         $article = $this->createEmbeddedArticle('Real Article', 'About passwords.', [1.0, 0.0, 0.0]);
-        $this->app->forgetInstance(\Illuminate\Http\Client\Factory::class);
+        $this->app->forgetInstance(Factory::class);
         Http::clearResolvedInstances();
         Http::fake([
             'https://generativelanguage.googleapis.com/v1/models/gemini-embedding-2:embedContent' => Http::response([

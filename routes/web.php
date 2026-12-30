@@ -3,6 +3,7 @@
 use App\Http\Controllers\SsoController;
 use App\Http\Controllers\WidgetController;
 use App\Models\Organization;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:web')->group(function (): void {
@@ -19,7 +20,7 @@ Route::middleware('throttle:web')->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/widget/{key}', [WidgetController::class, 'show']);
     Route::view('/analytics', 'analytics')->name('analytics');
-    Route::get('/sso', fn (\Illuminate\Http\Request $request) => view('sso', ['org' => $request->string('org')->toString(), 'failed' => $request->string('failed')->toString()]));
+    Route::get('/sso', fn (Request $request) => view('sso', ['org' => $request->string('org')->toString(), 'failed' => $request->string('failed')->toString()]));
     Route::get('/sso/callback', [SsoController::class, 'callback'])->middleware('throttle:20,1');
     Route::get('/sso/{slug}', [SsoController::class, 'redirect'])->middleware('throttle:20,1');
     Route::view('/security', 'security')->name('security');

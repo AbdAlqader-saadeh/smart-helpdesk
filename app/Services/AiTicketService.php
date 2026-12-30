@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Support\PiiRedactor;
 use App\Models\Ticket;
+use App\Support\PiiRedactor;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;

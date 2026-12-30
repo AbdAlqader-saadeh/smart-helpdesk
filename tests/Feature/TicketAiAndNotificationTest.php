@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\Channels\TelegramChannel;
 use App\Notifications\HighPriorityTicketNotification;
 use App\Services\AiTicketService;
+use Illuminate\Contracts\Queue\Job;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as HttpClientRequest;
@@ -346,7 +347,7 @@ class TicketAiAndNotificationTest extends TestCase
         $mailer = Mail::mailer('array');
         $mailer->getSymfonyTransport()->flush();
 
-        $queueJob = \Mockery::mock(\Illuminate\Contracts\Queue\Job::class);
+        $queueJob = \Mockery::mock(Job::class);
         $queueJob->shouldReceive('uuid')->andReturn('same-job');
         $job = new SendHighPriorityTicketNotificationJob($ticket);
         $job->setJob($queueJob);

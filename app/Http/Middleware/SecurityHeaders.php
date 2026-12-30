@@ -27,7 +27,10 @@ class SecurityHeaders
         if ($embeddable) {
             $response->headers->remove('X-Frame-Options');
         }
-        $response->headers->set('Content-Security-Policy', $this->buildContentSecurityPolicy($embeddable ? '*' : "'none'"));
+        // The API reference viewer (local development only) loads its scripts from a CDN.
+        if (! (app()->environment('local') && $request->is('docs/api'))) {
+            $response->headers->set('Content-Security-Policy', $this->buildContentSecurityPolicy($embeddable ? '*' : "'none'"));
+        }
 
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

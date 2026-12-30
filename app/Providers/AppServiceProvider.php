@@ -2,14 +2,14 @@
 
 namespace App\Providers;
 
+use App\Support\AiMeter;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use App\Support\AiMeter;
-use Illuminate\Http\Client\Events\ResponseReceived;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider

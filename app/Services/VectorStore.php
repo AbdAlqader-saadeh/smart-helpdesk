@@ -4,9 +4,9 @@ namespace App\Services;
 
 use App\Models\KnowledgeArticle;
 use App\Models\KnowledgeArticleChunk;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Client\PendingRequest;
 use Throwable;
 
 /**

@@ -1,89 +1,74 @@
+x-app: &app
+  build: .
+  restart: unless-stopped
+  env_file:
+    - .env
+  environment: &app-env
+    APP_ENV: production
+    APP_DEBUG: "false"
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: "3306"
+    DB_DATABASE: helpdesk
+    DB_USERNAME: helpdesk
+    DB_PASSWORD: ${DOCKER_DB_PASSWORD:?set DOCKER_DB_PASSWORD in .env}
+    QUEUE_CONNECTION: database
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+  volumes:
+    - app_storage:/var/www/html/storage/app
+  depends_on:
+    db:
+      condition: service_healthy
+
 services:
   db:
     image: mysql:8.0
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE:-helpdesk}
-      MYSQL_USER: ${DB_USERNAME:-helpdesk}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+      MYSQL_DATABASE: helpdesk
+      MYSQL_USER: helpdesk
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:?set DOCKER_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:?set DOCKER_DB_ROOT_PASSWORD in .env}
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
       timeout: 5s
-      retries: 12
+      retries: 30
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      DB_CONNECTION: mysql
-      DB_HOST: db
-      DB_PORT: "3306"
-      DB_DATABASE: ${DB_DATABASE:-helpdesk}
-      DB_USERNAME: ${DB_USERNAME:-helpdesk}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
-      QUEUE_CONNECTION: database
-      SESSION_DRIVER: database
-      CACHE_STORE: database
+    <<: *app
     ports:
       - "8000:8000"
-    depends_on:
-      db:
-        condition: service_healthy
-    command: ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"]
+    command: ["sh", "-c", "php artisan migrate --force && exec apache2-foreground"]
 
   queue:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      DB_CONNECTION: mysql
-      DB_HOST: db
-      DB_PORT: "3306"
-      DB_DATABASE: ${DB_DATABASE:-helpdesk}
-      DB_USERNAME: ${DB_USERNAME:-helpdesk}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
-      QUEUE_CONNECTION: database
-      CACHE_STORE: database
-    depends_on:
-      db:
-        condition: service_healthy
-      app:
-        condition: service_started
+    <<: *app
     command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=60"]
 
   scheduler:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      DB_CONNECTION: mysql
-      DB_HOST: db
-      DB_PORT: "3306"
-      DB_DATABASE: ${DB_DATABASE:-helpdesk}
-      DB_USERNAME: ${DB_USERNAME:-helpdesk}
-      DB_PASSWORD: ${DB_PASSWORD:-secret}
-      QUEUE_CONNECTION: database
-      CACHE_STORE: database
-    depends_on:
-      db:
-        condition: service_healthy
-      app:
-        condition: service_started
+    <<: *app
     command: ["php", "artisan", "schedule:work"]
+
+  # Optional live updates: docker compose --profile realtime up -d
+  reverb:
+    <<: *app
+    profiles: [realtime]
+    ports:
+      - "8080:8080"
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+
+  # Optional vector index: set QDRANT_URL=http://qdrant:6333, then --profile vectors
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    profiles: [vectors]
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
 
 volumes:
   mysql_data:
+  app_storage:
+  qdrant_data:

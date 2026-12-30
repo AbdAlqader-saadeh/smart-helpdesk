@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\SendChannelReplyJob;
+use App\Models\Channel;
 use App\Models\Organization;
 use App\Models\Ticket;
 use App\Models\User;
@@ -77,7 +78,7 @@ class ChannelTest extends TestCase
     public function test_telegram_needs_its_secret_and_staff_replies_go_back(): void
     {
         [$url] = $this->connect('telegram', ['bot_token' => '123:abc']);
-        $secret = \App\Models\Channel::first()->credentials['secret'];
+        $secret = Channel::first()->credentials['secret'];
         $update = ['update_id' => 1, 'message' => ['chat' => ['id' => 555, 'type' => 'private'], 'from' => ['first_name' => 'Lina'], 'text' => 'Help me']];
 
         $this->postJson($url, $update)->assertForbidden();

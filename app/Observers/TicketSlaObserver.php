@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Ticket;
+use Carbon\CarbonImmutable;
 
 /**
  * Keeps SLA deadlines in step with the ticket, wherever it is changed from
@@ -31,7 +32,7 @@ class TicketSlaObserver
     private function setDeadlines(Ticket $ticket, \DateTimeInterface $from): void
     {
         $targets = config('sla.targets.'.($ticket->priority ?: 'medium'));
-        $start = \Carbon\CarbonImmutable::instance($from);
+        $start = CarbonImmutable::instance($from);
 
         $ticket->first_response_due_at = $start->addMinutes($targets['response']);
         $ticket->resolution_due_at = $start->addMinutes($targets['resolution']);
