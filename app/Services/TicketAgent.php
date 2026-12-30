@@ -8,6 +8,7 @@ use App\Models\Team;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Support\AiMeter;
+use App\Support\PiiRedactor;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -136,7 +137,7 @@ class TicketAgent
             // Titles only: other customers' conversations must not leak into a reply.
             return ['tickets' => array_map(
                 fn (array $entry): array => [
-                    'title' => $entry['ticket']->title,
+                    'title' => PiiRedactor::redact($entry['ticket']->title),
                     'category' => $entry['ticket']->category,
                     'status' => $entry['ticket']->status,
                 ],
@@ -172,12 +173,12 @@ class TicketAgent
             ->latest('id')->limit(20)->get()->reverse()
             ->map(fn ($reply): array => [
                 'from' => $reply->user?->role === User::ROLE_CUSTOMER ? 'customer' : 'support',
-                'text' => Str::limit($reply->body, AiTicketService::MAX_SUMMARY_REPLY_CHARS),
+                'text' => Str::limit(PiiRedactor::redact($reply->body), AiTicketService::MAX_SUMMARY_REPLY_CHARS),
             ])->values();
 
         $data = json_encode([
-            'title' => $ticket->title,
-            'description' => Str::limit($ticket->description, AiTicketService::MAX_DESCRIPTION_CHARS),
+            'title' => PiiRedactor::redact($ticket->title),
+            'description' => Str::limit(PiiRedactor::redact($ticket->description), AiTicketService::MAX_DESCRIPTION_CHARS),
             'status' => $ticket->status,
             'priority' => $ticket->priority,
             'category' => $ticket->category,

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Support\AiMeter;
+use App\Support\PiiRedactor;
 use Generator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -107,6 +108,8 @@ class StreamingAssistant
             throw new RuntimeException('Gemini API key is not configured.');
         }
 
+        $question = PiiRedactor::redact($question);
+        $history = array_map(fn (array $message): array => ['content' => PiiRedactor::redact($message['content'])] + $message, $history);
         $language = $locale === 'ar' ? 'Arabic (Modern Standard Arabic)' : 'English';
         $data = fn (mixed $value): string => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR | JSON_HEX_TAG);
         $input = "<conversation>\n".$data($history)."\n</conversation>\n<knowledge_chunks>\n".$data(array_map(

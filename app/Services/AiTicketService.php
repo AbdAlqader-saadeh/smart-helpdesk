@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\PiiRedactor;
 use App\Models\Ticket;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -44,8 +45,8 @@ class AiTicketService
         $baseUrl = rtrim((string) config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1'), '/');
         $timeout = (int) config('services.gemini.timeout', 30);
 
-        $boundedTitle = Str::limit(trim($title), self::MAX_TITLE_CHARS, '');
-        $boundedDescription = Str::limit(trim($description), self::MAX_DESCRIPTION_CHARS, '');
+        $boundedTitle = Str::limit(PiiRedactor::redact(trim($title)), self::MAX_TITLE_CHARS, '');
+        $boundedDescription = Str::limit(PiiRedactor::redact(trim($description)), self::MAX_DESCRIPTION_CHARS, '');
 
         $ticketPayload = json_encode([
             'title' => $boundedTitle,
@@ -148,8 +149,8 @@ class AiTicketService
     public function embed(string $title, string $description): array
     {
         $modelId = $this->embeddingModel();
-        $boundedTitle = Str::limit(trim($title), self::MAX_TITLE_CHARS, '');
-        $boundedDescription = Str::limit(trim($description), self::MAX_DESCRIPTION_CHARS, '');
+        $boundedTitle = Str::limit(PiiRedactor::redact(trim($title)), self::MAX_TITLE_CHARS, '');
+        $boundedDescription = Str::limit(PiiRedactor::redact(trim($description)), self::MAX_DESCRIPTION_CHARS, '');
         if ($boundedTitle === '' && $boundedDescription === '') {
             throw new RuntimeException('Cannot generate an embedding for empty ticket content.');
         }
@@ -175,7 +176,7 @@ class AiTicketService
     public function embedDocument(string $title, string $content): array
     {
         $modelId = $this->embeddingModel();
-        $boundedTitle = Str::limit(trim($title), self::MAX_TITLE_CHARS, '');
+        $boundedTitle = Str::limit(PiiRedactor::redact(trim($title)), self::MAX_TITLE_CHARS, '');
         $boundedContent = Str::limit(trim($content), self::MAX_CHUNK_CHARS, '');
         if ($boundedTitle === '' && $boundedContent === '') {
             throw new RuntimeException('Cannot generate an embedding for empty document content.');
@@ -198,7 +199,7 @@ class AiTicketService
     public function embedQuery(string $question): array
     {
         $modelId = $this->embeddingModel();
-        $boundedQuestion = Str::limit(trim($question), self::MAX_QUESTION_CHARS, '');
+        $boundedQuestion = Str::limit(PiiRedactor::redact(trim($question)), self::MAX_QUESTION_CHARS, '');
         if ($boundedQuestion === '') {
             throw new RuntimeException('Cannot generate an embedding for an empty question.');
         }
@@ -225,7 +226,7 @@ class AiTicketService
         $baseUrl = rtrim((string) config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1'), '/');
         $timeout = (int) config('services.gemini.timeout', 30);
 
-        $boundedQuestion = Str::limit(trim($question), self::MAX_QUESTION_CHARS, '');
+        $boundedQuestion = Str::limit(PiiRedactor::redact(trim($question)), self::MAX_QUESTION_CHARS, '');
         $allowedArticleIds = [];
         $sanitizedChunks = [];
 
@@ -535,8 +536,8 @@ class AiTicketService
         $baseUrl = rtrim((string) config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1'), '/');
         $timeout = (int) config('services.gemini.timeout', 30);
 
-        $boundedTitle = Str::limit(trim($title), self::MAX_TITLE_CHARS, '');
-        $boundedDescription = Str::limit(trim($description), 2000, '');
+        $boundedTitle = Str::limit(PiiRedactor::redact(trim($title)), self::MAX_TITLE_CHARS, '');
+        $boundedDescription = Str::limit(PiiRedactor::redact(trim($description)), 2000, '');
         $remainingBudget = max(0, self::MAX_SUMMARY_TOTAL_CHARS - mb_strlen($boundedTitle) - mb_strlen($boundedDescription));
 
         $selectedReplies = [];
@@ -545,7 +546,7 @@ class AiTicketService
                 break;
             }
 
-            $rawBody = is_string($reply['body'] ?? null) ? trim($reply['body']) : '';
+            $rawBody = is_string($reply['body'] ?? null) ? PiiRedactor::redact(trim($reply['body'])) : '';
             if ($rawBody === '') {
                 continue;
             }
