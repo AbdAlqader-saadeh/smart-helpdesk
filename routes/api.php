@@ -141,3 +141,5 @@ Route::middleware(['throttle:api', 'mcp.reject'])->group(function (): void {
         Route::delete('/teams/{team}/members/{user}', [TeamController::class, 'removeMember'])->whereNumber('user');
     });
 });
+
+require __DIR__.'/admin_ops.php';

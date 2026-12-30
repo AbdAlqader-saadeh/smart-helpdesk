@@ -54,4 +54,8 @@ return [
     'telegram_category' => 'التصنيف: :category',
     'telegram_status' => 'الحالة: :status',
     'telegram_action' => 'الإجراء: افتح لوحة التحكم لمراجعة تفاصيل التذكرة.',
+    'automation_invalid_condition' => 'هذا الشرط غير صالح لهذا الحقل.',
+    'automation_invalid_action' => 'هذه القيمة غير صالحة لهذا الإجراء.',
+    'automation_too_many' => 'وصلت إلى الحد الأقصى لعدد القواعد.',
+    'business_hours_order' => 'يجب أن يكون وقت الإغلاق بعد وقت الفتح.',
 ];

@@ -53,4 +53,8 @@ return [
     'telegram_category' => 'Category: :category',
     'telegram_status' => 'Status: :status',
     'telegram_action' => 'Action: Open the helpdesk dashboard to review details.',
+    'automation_invalid_condition' => 'This condition is not valid for that field.',
+    'automation_invalid_action' => 'This value is not valid for the action.',
+    'automation_too_many' => 'You have reached the maximum number of rules.',
+    'business_hours_order' => 'Closing time must be after opening time.',
 ];

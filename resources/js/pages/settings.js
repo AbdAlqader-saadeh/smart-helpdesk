@@ -3,6 +3,7 @@ import { auditItem } from '../lib/audit';
 import { clear, el } from '../lib/dom';
 import { t, translateRole } from '../lib/i18n';
 import { initIntegrations } from './integrations';
+import { initAutomation } from './automation';
 import { renderSidebarUser } from '../lib/sidebar';
 import { showToast } from '../lib/toast';
 
@@ -164,5 +165,6 @@ export async function initSettingsPage() {
     more?.addEventListener('click', () => loadAudit().catch(fail));
 
     initIntegrations();
+    initAutomation();
     await Promise.all([load(), loadMembers(), loadInvites(), loadAudit()]).catch(fail);
 }
