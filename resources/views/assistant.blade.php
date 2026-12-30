@@ -25,9 +25,12 @@
                 <h1 class="text-sm font-semibold tracking-tight truncate">{{ __('ui.help_assistant') }}</h1>
             </div>
 
-            <a href="{{ route('dashboard') }}" class="btn btn-ghost btn-sm text-xs">
-                {{ __('ui.tickets') }}
-            </a>
+            <div class="flex items-center gap-1">
+                <button type="button" id="assistant-new-chat" class="btn btn-ghost btn-sm text-xs">{{ __('ui.assistant_new_chat') }}</button>
+                <a href="{{ route('dashboard') }}" class="btn btn-ghost btn-sm text-xs">
+                    {{ __('ui.tickets') }}
+                </a>
+            </div>
         </header>
 
         <main id="main-content" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">

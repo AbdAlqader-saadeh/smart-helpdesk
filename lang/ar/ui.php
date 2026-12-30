@@ -134,6 +134,7 @@ return [
     'agent_heading' => 'وكيل الذكاء الاصطناعي',
     'agent_subheading' => 'يقترح إجراءات، ولا يُنفَّذ شيء دون موافقتك.',
     'agent_run' => 'اقترح إجراءات',
+    'assistant_new_chat' => 'محادثة جديدة',
     'password_placeholder' => '8 أحرف أو أرقام على الأقل',
     'confirm_password' => 'تأكيد كلمة المرور',
     'confirm_password_placeholder' => 'أعد إدخال كلمة المرور',

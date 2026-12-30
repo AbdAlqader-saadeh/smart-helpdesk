@@ -2,6 +2,7 @@ import { ApiError, apiRequest, fetchCurrentUser } from '../lib/api';
 import { cloneIcon, el } from '../lib/dom';
 import { t } from '../lib/i18n';
 import { renderSidebarUser } from '../lib/sidebar';
+import { postEventStream } from '../lib/sse';
 import { showToast } from '../lib/toast';
 
 export async function initAssistantPage() {
@@ -15,6 +16,7 @@ export async function initAssistantPage() {
     const errorEl = document.getElementById('assistant-error');
 
     let currentUser = null;
+    let conversationId = null;
 
     const scrollToBottom = () => {
         if (messagesWrap) {
@@ -110,6 +112,7 @@ export async function initAssistantPage() {
         ]);
         messagesWrap?.appendChild(bubble);
         scrollToBottom();
+        return bubble;
     };
 
     const askQuestion = async (rawQuestion) => {
@@ -136,17 +139,44 @@ export async function initAssistantPage() {
             sendBtn.textContent = t('assistant_thinking');
         }
 
+        // Pieces are shown as they arrive; the final event replaces them with the verified answer.
+        let draft = null;
+        let draftText = null;
+        let finished = false;
+        const discardDraft = () => {
+            skeletonNode.remove();
+            draft?.remove();
+        };
+
         try {
-            const response = await apiRequest('/api/assistant/ask', {
-                method: 'POST',
-                body: { question },
-            });
-            skeletonNode.remove();
-            if (response?.data) {
-                appendAssistantMessage(response.data, question);
-            }
+            await postEventStream(
+                '/api/assistant/stream',
+                { question, conversation_id: conversationId },
+                (event, data) => {
+                    if (event === 'delta') {
+                        if (!draft) {
+                            skeletonNode.remove();
+                            draftText = el('p', { dir: 'auto', className: 'text-sm leading-relaxed whitespace-pre-wrap break-words' });
+                            draft = el('div', { className: 'flex justify-start' }, [
+                                el('div', { className: 'max-w-[90%] sm:max-w-[82%] ai-card px-4 py-3.5' }, [draftText]),
+                            ]);
+                            messagesWrap?.appendChild(draft);
+                        }
+                        draftText.textContent += data.text;
+                        scrollToBottom();
+                    } else if (event === 'done') {
+                        finished = true;
+                        conversationId = data.conversation_id;
+                        discardDraft();
+                        appendAssistantMessage(data, question);
+                    } else if (event === 'error') {
+                        throw new ApiError(503, data.message);
+                    }
+                }
+            );
+            if (!finished) throw new ApiError(0, t('network_error'));
         } catch (error) {
-            skeletonNode.remove();
+            discardDraft();
             const message =
                 error instanceof ApiError && error.status === 429
                     ? t('assistant_rate_limited')
@@ -189,6 +219,31 @@ export async function initAssistantPage() {
         }
     });
 
+    const loadConversation = async () => {
+        const { data } = await apiRequest('/api/assistant/conversation');
+        if (!data) return;
+        conversationId = data.id;
+        let question = '';
+        for (const message of data.messages) {
+            if (message.role === 'user') {
+                question = message.content;
+                appendUserMessage(question);
+            } else {
+                const citations = message.citations || [];
+                appendAssistantMessage({ answer: message.content, citations, offer_ticket: citations.length === 0 }, question);
+            }
+        }
+    };
+
+    document.getElementById('assistant-new-chat')?.addEventListener('click', () => {
+        conversationId = null;
+        [...messagesWrap.children].forEach((node) => {
+            if (node !== emptyState) node.remove();
+        });
+        emptyState?.classList.remove('hidden');
+        input?.focus();
+    });
+
     try {
         currentUser = await fetchCurrentUser();
         renderSidebarUser(currentUser);
@@ -197,6 +252,7 @@ export async function initAssistantPage() {
             return;
         }
         content?.classList.remove('hidden');
+        loadConversation().catch(() => showToast(t('err_generic'), 'error'));
     } catch {
         authGate?.classList.remove('hidden');
     }

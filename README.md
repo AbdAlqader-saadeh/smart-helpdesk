@@ -59,6 +59,7 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **Password reset:** `POST /api/forgot-password`, `POST /api/reset-password`; resetting signs out every device.
 - **Two-factor login:** `POST /api/two-factor`, `POST /api/two-factor/confirm`, `DELETE /api/two-factor`; login then also takes `code` (authenticator or recovery code).
 - **AI agent:** `POST /api/tickets/{ticket}/agent` (staff) lets Gemini search the knowledge base and similar tickets, then propose a reply, note, priority, status or team. Nothing changes until `POST .../agent/actions/{id}/approve` (or `/reject`). Set `GEMINI_AGENT_BASE_URL` to override the `v1beta` endpoint.
+- **Assistant chat:** `POST /api/assistant/stream` answers as server-sent events and keeps a per-user conversation (`GET /api/assistant/conversation`). The model names its sources on the first line, which is checked before any text is sent.
 - **Pages:** `/settings` (members, invitations, teams, audit log), `/security` (two-factor).
 
 ## Tech Stack
@@ -517,7 +518,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **126 passed (935 assertions)**.
+Latest verified result: **129 passed (952 assertions)**.
 
 ## Security Notes
 

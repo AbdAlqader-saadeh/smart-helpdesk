@@ -134,6 +134,7 @@ return [
     'agent_heading' => 'AI agent',
     'agent_subheading' => 'Suggests actions. Nothing happens without your approval.',
     'agent_run' => 'Suggest actions',
+    'assistant_new_chat' => 'New chat',
     'password_placeholder' => 'At least 8 characters',
     'confirm_password' => 'Confirm password',
     'confirm_password_placeholder' => 'Repeat password',
