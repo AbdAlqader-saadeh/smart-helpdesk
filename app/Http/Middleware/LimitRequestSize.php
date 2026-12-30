@@ -17,9 +17,12 @@ class LimitRequestSize
     {
         // Only the upload endpoint may exceed the normal body limit.
         $isUpload = $request->isMethod('POST') && $request->is('api/tickets/*/attachments');
-        $maxBytes = max(1, $isUpload
-            ? (int) config('security.max_upload_bytes', 2_200_000)
-            : (int) config('security.max_request_bytes', 65536));
+        // Providers send whole emails, larger than anything the app itself posts.
+        $maxBytes = max(1, match (true) {
+            $isUpload => (int) config('security.max_upload_bytes', 2_200_000),
+            $request->is('api/inbound/*') => (int) config('security.max_inbound_bytes', 524288),
+            default => (int) config('security.max_request_bytes', 65536),
+        });
         $contentLength = (int) $request->headers->get('Content-Length', '0');
 
         if ($contentLength > $maxBytes || strlen($request->getContent()) > $maxBytes) {

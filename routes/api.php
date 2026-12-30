@@ -4,6 +4,8 @@ use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AssistantConversationController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChannelController;
+use App\Http\Controllers\InboundController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\KnowledgeArticleController;
 use App\Http\Controllers\PasswordResetController;
@@ -17,6 +19,12 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// Called by mail providers, Telegram and WhatsApp; authenticated by the secret URL.
+Route::middleware('throttle:inbound')->group(function (): void {
+    Route::get('/inbound/{token}', [InboundController::class, 'verify']);
+    Route::post('/inbound/{token}', [InboundController::class, 'receive']);
+});
 
 Route::middleware('throttle:api')->group(function (): void {
     Route::post('/register', [AuthController::class, 'register'])
@@ -85,6 +93,10 @@ Route::middleware('throttle:api')->group(function (): void {
         });
 
         Route::apiResource('webhooks', WebhookController::class)->only(['index', 'store', 'destroy'])->whereNumber('webhook');
+
+        Route::get('/channels', [ChannelController::class, 'index']);
+        Route::put('/channels/{type}', [ChannelController::class, 'update']);
+        Route::delete('/channels/{type}', [ChannelController::class, 'destroy']);
 
         Route::get('/users', [UserController::class, 'index']);
         Route::patch('/users/{user}', [UserController::class, 'update'])->whereNumber('user');
