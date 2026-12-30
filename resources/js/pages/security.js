@@ -18,6 +18,30 @@ export async function initSecurityPage() {
     renderSidebarUser(user);
 
     const byId = (id) => document.getElementById(id);
+
+    if (user.role !== 'customer') {
+        byId('mcp-section').classList.remove('hidden');
+    }
+    byId('mcp-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        try {
+            const response = await apiRequest('/api/mcp-tokens', { method: 'POST', body: { password: byId('mcp-password').value } });
+            byId('mcp-password').value = '';
+            byId('mcp-result').textContent = `claude mcp add --transport http relay ${response.url} --header "Authorization: Bearer ${response.token}"`;
+            byId('mcp-result').classList.remove('hidden');
+        } catch (error) {
+            fail(error);
+        }
+    });
+    byId('mcp-revoke').addEventListener('click', async () => {
+        try {
+            await apiRequest('/api/mcp-tokens', { method: 'DELETE' });
+            byId('mcp-result').classList.add('hidden');
+            showToast(t('mcp_revoked'), 'success');
+        } catch (error) {
+            fail(error);
+        }
+    });
     let enabled = Boolean(user.two_factor_confirmed_at);
 
     const render = () => {

@@ -38,6 +38,17 @@
                     <ul id="two-factor-codes-list" dir="ltr" class="grid grid-cols-2 gap-1 text-sm font-mono"></ul>
                 </div>
             </section>
+
+            <section id="mcp-section" class="hidden saas-surface p-5 space-y-3" aria-label="MCP">
+                <h2 class="text-sm font-semibold">{{ __('ui.mcp_heading') }}</h2>
+                <p class="text-xs text-base-content/60">{{ __('ui.mcp_hint') }}</p>
+                <form id="mcp-form" class="flex flex-wrap gap-2">
+                    <input id="mcp-password" type="password" required autocomplete="current-password" placeholder="{{ __('ui.password') }}" aria-label="{{ __('ui.password') }}" class="input input-bordered input-sm h-9 flex-1 bg-base-100">
+                    <button type="submit" class="btn btn-primary btn-sm h-9">{{ __('ui.mcp_create') }}</button>
+                    <button type="button" id="mcp-revoke" class="btn btn-ghost btn-sm h-9 text-error">{{ __('ui.mcp_revoke') }}</button>
+                </form>
+                <pre id="mcp-result" dir="ltr" class="hidden text-xs whitespace-pre-wrap break-all select-all rounded-lg border saas-border p-2"></pre>
+            </section>
         </main>
     </div>
 </div>

@@ -64,6 +64,9 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **Channels:** `PUT /api/channels/{email|telegram|whatsapp|widget}` (admin) returns a secret address, shown once. Providers post to `/api/inbound/{token}`; staff replies go back the same way (run the queue worker). Email accepts `{from, from_name, subject, text, message_id}` or Postmark's inbound JSON.
 - **Widget:** `<script src=".../widget.js?key=..." async></script>` adds a help box (knowledge-base answers and a contact form) to any site.
 - **Live updates:** set `BROADCAST_CONNECTION=reverb` and the `REVERB_*` values, then run `php artisan reverb:start`.
+- **MCP server:** `POST /mcp` for AI clients (search tickets, read a ticket, search the knowledge base, add an internal note). Staff create a 30-day token on `/security`; that token cannot use the REST API.
+- **AI usage:** every Gemini call is counted per company and feature (`GET /api/ai-usage`, admin). Set `GEMINI_PRICE_INPUT` / `GEMINI_PRICE_OUTPUT` (USD per million tokens) to see cost.
+- **AI quality:** `php artisan ai:eval` scores triage and knowledge-base answers on the examples in `evals/cases.json`. It calls the real API.
 - **Pages:** `/settings` (members, invitations, teams, audit log), `/security` (two-factor).
 
 ## Tech Stack
@@ -522,7 +525,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **138 passed (1020 assertions)**.
+Latest verified result: **142 passed (1042 assertions)**.
 
 ## Security Notes
 

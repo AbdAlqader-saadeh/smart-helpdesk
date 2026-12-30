@@ -82,5 +82,15 @@ export function initIntegrations() {
         }
     });
 
-    return Promise.all([loadChannels(), loadWebhooks()]).catch(fail);
+    const loadUsage = async () => {
+        const { data } = await apiRequest('/api/ai-usage');
+        const body = document.getElementById('ai-usage-rows');
+        clear(body);
+        data.forEach((row) => {
+            body.appendChild(el('tr', {}, [row.feature, row.calls, row.input_tokens, row.output_tokens, row.cost_usd ?? '—']
+                .map((value) => el('td', { dir: 'ltr', text: String(value) }))));
+        });
+    };
+
+    return Promise.all([loadChannels(), loadWebhooks(), loadUsage()]).catch(fail);
 }

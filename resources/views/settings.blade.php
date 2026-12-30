@@ -40,6 +40,17 @@
 
                 @include('partials.settings-integrations')
 
+                <section class="saas-surface p-5 space-y-3" aria-label="{{ __('ui.ai_usage_heading') }}">
+                    <h2 class="text-sm font-semibold">{{ __('ui.ai_usage_heading') }}</h2>
+                    <p class="text-xs text-base-content/60">{{ __('ui.ai_usage_hint') }}</p>
+                    <div class="overflow-x-auto">
+                    <table class="table table-xs">
+                        <thead><tr><th>{{ __('ui.ai_feature') }}</th><th>{{ __('ui.ai_calls') }}</th><th>{{ __('ui.ai_input') }}</th><th>{{ __('ui.ai_output') }}</th><th>USD</th></tr></thead>
+                        <tbody id="ai-usage-rows"></tbody>
+                    </table>
+                    </div>
+                </section>
+
                 <section class="saas-surface p-5 space-y-4" aria-label="{{ __('ui.audit_heading') }}">
                     <h2 class="text-sm font-semibold">{{ __('ui.audit_heading') }}</h2>
                     <ul id="audit-list" class="space-y-3 text-xs"></ul>
