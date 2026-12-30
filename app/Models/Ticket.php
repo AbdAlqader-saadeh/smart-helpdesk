@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
+use App\Observers\TicketSlaObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 
+#[ObservedBy(TicketSlaObserver::class)]
 class Ticket extends Model
 {
     use BelongsToOrganization;
@@ -50,6 +53,12 @@ class Ticket extends Model
         return [
             'embedding' => 'array',
             'priority_set_by_agent' => 'boolean',
+            'first_response_due_at' => 'datetime',
+            'first_responded_at' => 'datetime',
+            'response_breached_at' => 'datetime',
+            'resolution_due_at' => 'datetime',
+            'resolved_at' => 'datetime',
+            'resolution_breached_at' => 'datetime',
         ];
     }
 

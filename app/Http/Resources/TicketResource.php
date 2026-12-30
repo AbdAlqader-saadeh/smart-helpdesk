@@ -33,6 +33,14 @@ class TicketResource extends JsonResource
             'assignee_id' => $this->when((bool) $request->user()?->isStaff(), $this->assignee_id),
             'assignee' => $this->when((bool) $request->user()?->isStaff(), fn () => $this->assignee?->only('id', 'name')),
             'team_id' => $this->when((bool) $request->user()?->isStaff(), $this->team_id),
+            'sla' => $this->when((bool) $request->user()?->isStaff(), fn (): array => [
+                'first_response_due_at' => $this->first_response_due_at?->toIso8601String(),
+                'first_responded_at' => $this->first_responded_at?->toIso8601String(),
+                'response_breached' => $this->response_breached_at !== null,
+                'resolution_due_at' => $this->resolution_due_at?->toIso8601String(),
+                'resolved_at' => $this->resolved_at?->toIso8601String(),
+                'resolution_breached' => $this->resolution_breached_at !== null,
+            ]),
             'user' => $this->whenLoaded('user', fn (): array => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,
