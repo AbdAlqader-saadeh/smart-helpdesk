@@ -9,6 +9,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', __('ui.landing_title'))</title>
     <meta name="description" content="{{ __('ui.meta_description') }}">
+    @if (config('broadcasting.default') === 'reverb')
+        {{-- The app key is public by design; the secret never leaves the server. --}}
+        <meta name="reverb" content="{{ json_encode(['key' => config('broadcasting.connections.reverb.key'), 'host' => config('broadcasting.connections.reverb.options.host'), 'port' => (int) config('broadcasting.connections.reverb.options.port'), 'scheme' => config('broadcasting.connections.reverb.options.scheme')]) }}">
+    @endif
 
     <script>
         (function () {

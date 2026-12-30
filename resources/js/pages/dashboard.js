@@ -2,6 +2,7 @@ import { ApiError, apiRequest, fetchCurrentUser } from '../lib/api';
 import { createPriorityBadge, createStatusBadge } from '../lib/badges';
 import { clear, el, formatRelativeTime } from '../lib/dom';
 import { t, translatePriority, translateStatus } from '../lib/i18n';
+import { listenForActivity, showActivityNotice } from '../lib/realtime';
 import { renderSidebarUser } from '../lib/sidebar';
 import { showToast } from '../lib/toast';
 
@@ -511,6 +512,9 @@ export async function initDashboardPage() {
         const canCreate = user.role === 'customer' || user.role === 'admin';
         newTicketBtn?.classList.toggle('hidden', !canCreate);
         assigneeSelect?.classList.toggle('hidden', user.role === 'customer');
+        if (user.role !== 'customer') {
+            listenForActivity(`organizations.${user.organization_id}.staff`, () => showActivityNotice(() => loadTickets()));
+        }
 
         await loadTickets(false);
 

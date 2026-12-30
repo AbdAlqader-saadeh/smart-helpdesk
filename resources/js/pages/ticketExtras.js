@@ -2,6 +2,7 @@ import { ApiError, apiRequest, fetchCurrentUser, getToken } from '../lib/api';
 import { auditItem } from '../lib/audit';
 import { clear, el, formatFullDate } from '../lib/dom';
 import { t, translatePriority, translateStatus } from '../lib/i18n';
+import { listenForActivity, showActivityNotice } from '../lib/realtime';
 import { showToast } from '../lib/toast';
 
 const fail = (error) => showToast(error instanceof ApiError ? error.message : t('action_failed'), 'error');
@@ -22,6 +23,8 @@ export async function initTicketExtras() {
     }
 
     const isStaff = user.role === 'agent' || user.role === 'admin';
+
+    listenForActivity(`tickets.${ticketId}`, () => showActivityNotice(() => window.location.reload()));
 
     initAttachments(base, user, isStaff);
     initCsat(base, ticket, user);

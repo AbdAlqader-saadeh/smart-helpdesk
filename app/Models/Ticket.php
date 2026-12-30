@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use App\Observers\AuditObserver;
+use App\Observers\BroadcastObserver;
 use App\Observers\TicketSlaObserver;
 use App\Observers\WebhookObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
-#[ObservedBy([TicketSlaObserver::class, AuditObserver::class, WebhookObserver::class])]
+#[ObservedBy([TicketSlaObserver::class, AuditObserver::class, WebhookObserver::class, BroadcastObserver::class])]
 class Ticket extends Model
 {
     use BelongsToOrganization;

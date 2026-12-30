@@ -48,6 +48,11 @@ class SecurityHeaders
             $connectSrc .= ' ws://localhost:5173 ws://127.0.0.1:5173 ws://[::1]:5173 http://localhost:5173 http://127.0.0.1:5173 http://[::1]:5173';
         }
 
+        if (config('broadcasting.default') === 'reverb') {
+            $options = config('broadcasting.connections.reverb.options');
+            $connectSrc .= ' '.($options['scheme'] === 'https' ? 'wss' : 'ws')."://{$options['host']}:{$options['port']}";
+        }
+
         return implode('; ', [
             "default-src 'self'",
             "script-src {$scriptSrc}",

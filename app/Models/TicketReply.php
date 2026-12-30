@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Observers\AuditObserver;
+use App\Observers\BroadcastObserver;
 use App\Observers\ChannelReplyObserver;
 use App\Observers\WebhookObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[ObservedBy([AuditObserver::class, WebhookObserver::class, ChannelReplyObserver::class])]
+#[ObservedBy([AuditObserver::class, WebhookObserver::class, ChannelReplyObserver::class, BroadcastObserver::class])]
 class TicketReply extends Model
 {
     /**
