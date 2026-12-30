@@ -57,6 +57,14 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **CSAT:** the ticket owner rates a resolved or closed ticket once, `POST /api/tickets/{ticket}/rating`; staff see the average in `/api/tickets/stats`.
 - **Categories:** a fixed set (`billing`, `account`, `technical`, `security`, `feature_request`, `general`) used by the AI and validation; the UI shows translated labels.
 - **Staff tools:** tags (`/api/tickets/{ticket}/tags`, filter with `?tag={id}`), canned responses (`/api/canned-responses`), merging a customer's duplicate tickets (`POST /api/tickets/{ticket}/merge` with `target_id`), and a warning when a colleague has the same ticket open (`POST /api/tickets/{ticket}/viewing`).
+- **Automation rules:** admins define "when a ticket is created, updated or answered by the customer, and these conditions match, then set priority or status, assign, or add a note" (`/api/automation-rules`). Runs in the queue; rules never trigger rules.
+- **Business hours and holidays:** SLA targets count working time only (`/api/business-hours`); without it the clock is 24/7.
+- **Data retention:** off by default. `tickets:purge-closed` (daily) permanently deletes old closed tickets and their files (`/api/retention`).
+- **Automatic answers:** off by default. A grounded, cited knowledge-base answer is posted to the customer, labelled as AI; never for urgent or angry tickets. The customer marks it solved or asks for a person.
+- **Conversation quality:** optional 1-5 AI scores on resolved tickets, visible with `analytics.view`.
+- **Help center:** published articles at `/help/{company}`, no login. Staff can draft a new article from a resolved ticket (saved unpublished).
+- **Custom ticket fields:** text, number, list or checkbox, optionally staff-only (`/api/ticket-fields`).
+- **SCIM 2.0:** `/api/scim/v2/Users` lets an identity provider create and deactivate customers, with a per-company token.
 - **Invitations and roles:** `POST /api/invitations` (admin), `POST /api/invitations/accept` (public, 7-day single-use link), `GET /api/users`, `PATCH /api/users/{user}`.
 - **Password reset:** `POST /api/forgot-password`, `POST /api/reset-password`; resetting signs out every device.
 - **Two-factor login:** `POST /api/two-factor`, `POST /api/two-factor/confirm`, `DELETE /api/two-factor`; login then also takes `code` (authenticator or recovery code).
@@ -535,7 +543,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **148 passed (1087 assertions)**.
+Latest verified result: **192 passed (1414 assertions)**.
 
 ## Security Notes
 
