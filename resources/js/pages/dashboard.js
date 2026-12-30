@@ -263,7 +263,12 @@ export async function initDashboardPage() {
                               })
                             : el('span', { className: 'text-xs text-base-content/40', text: t('pending') }),
                     ]),
-                    el('td', { className: 'py-3.5 px-4 whitespace-nowrap' }, createStatusBadge(ticket.status)),
+                    el('td', { className: 'py-3.5 px-4 whitespace-nowrap' }, [
+                        createStatusBadge(ticket.status),
+                        ticket.auto_reply?.outcome === 'human' && !['resolved', 'closed'].includes(ticket.status)
+                            ? el('span', { className: 'badge badge-warning badge-sm ms-1', text: t('needs_person') })
+                            : null,
+                    ]),
                     el('td', { className: 'py-3.5 px-4 whitespace-nowrap' }, createPriorityBadge(ticket.priority)),
                     el('td', {
                         className: 'py-3.5 px-4 hidden md:table-cell text-end text-xs text-base-content/55 whitespace-nowrap tabular-nums',

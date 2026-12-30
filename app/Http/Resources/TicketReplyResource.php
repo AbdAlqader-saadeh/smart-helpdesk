@@ -20,6 +20,7 @@ class TicketReplyResource extends JsonResource
             'user_id' => $this->user_id,
             'body' => $this->body,
             'is_internal' => (bool) $this->is_internal,
+            'is_automated' => (bool) $this->is_automated,
             'author' => $this->whenLoaded('user', fn (): array => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

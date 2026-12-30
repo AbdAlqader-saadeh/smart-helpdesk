@@ -52,6 +52,13 @@ const DICTIONARY = {
         sentiment_neutral: 'Neutral',
         sentiment_negative: 'Negative',
         sentiment_angry: 'Angry',
+        ai_setting_saved: 'Setting saved.',
+        ai_assistant: 'AI assistant',
+        automated_reply: 'Automated',
+        auto_reply_sent: 'An automated answer was sent on this ticket.',
+        auto_reply_solved: 'The customer said the automated answer solved it.',
+        auto_reply_human: 'The customer asked for a person.',
+        needs_person: 'Needs a person',
 
         // Relative time
         just_now: 'Just now',
@@ -356,6 +363,13 @@ const DICTIONARY = {
         sentiment_neutral: 'محايد',
         sentiment_negative: 'سلبي',
         sentiment_angry: 'غاضب',
+        ai_setting_saved: 'تم حفظ الإعداد.',
+        ai_assistant: 'المساعد الذكي',
+        automated_reply: 'رد آلي',
+        auto_reply_sent: 'تم إرسال رد آلي على هذه التذكرة.',
+        auto_reply_solved: 'أكد العميل أن الرد الآلي حلّ المشكلة.',
+        auto_reply_human: 'طلب العميل التحدث مع موظف.',
+        needs_person: 'بحاجة لموظف',
 
         // Relative time
         just_now: 'الآن',

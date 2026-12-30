@@ -332,6 +332,7 @@
 
                     @include('partials.ticket-tools')
 
+                    @include('partials.ticket-automation')
                     @include('partials.ticket-extras')
 
                     <section id="similar-tickets-section" class="hidden saas-surface p-5 space-y-3" aria-label="{{ __('ui.similar_heading') }}">

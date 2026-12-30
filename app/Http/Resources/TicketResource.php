@@ -42,6 +42,7 @@ class TicketResource extends JsonResource
                 'resolved_at' => $this->resolved_at?->toIso8601String(),
                 'resolution_breached' => $this->resolution_breached_at !== null,
             ]),
+            'auto_reply' => $this->when($this->auto_replied_at !== null, fn (): array => ['outcome' => $this->auto_reply_outcome]),
             'csat' => $this->csat_submitted_at === null ? null : [
                 'rating' => $this->csat_rating,
                 'comment' => $this->csat_comment,

@@ -2,6 +2,7 @@ import './bootstrap';
 import { initLocaleSwitcher } from './lib/i18n';
 import { initSidebar } from './lib/sidebar';
 import { initTheme } from './lib/theme';
+import { initAiAutomationSettings, initTicketAutomation } from './pages/aiAutomation';
 import { initAccountPage } from './pages/account';
 import { initAssistantPage } from './pages/assistant';
 import { initAuthPage } from './pages/auth';
@@ -38,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initTicketExtras();
         initStaffTools();
         initTicketFields();
+        initTicketAutomation();
     } else if (page === 'sso') {
         initSsoPage();
     } else if (page === 'analytics') {
@@ -51,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (page === 'settings') {
         initSettingsPage();
         initSettingsFields();
+        initAiAutomationSettings();
     } else if (page === 'assistant') {
         initAssistantPage();
     } else if (page === 'knowledge-base') {
