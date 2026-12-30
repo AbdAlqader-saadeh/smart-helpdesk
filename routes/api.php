@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AssistantController;
+use App\Http\Controllers\AssistantConversationController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InvitationController;
@@ -35,6 +36,10 @@ Route::middleware('throttle:api')->group(function (): void {
         Route::get('/user', function (Request $request) {
             return $request->user()->load('organization:id,name,slug');
         });
+
+        Route::get('/assistant/conversation', [AssistantConversationController::class, 'latest']);
+        Route::post('/assistant/stream', [AssistantConversationController::class, 'stream'])
+            ->middleware('throttle:assistant');
 
         Route::post('/assistant/ask', [AssistantController::class, 'ask'])
             ->middleware('throttle:assistant')
