@@ -26,7 +26,7 @@ class AnalyzeTicketJob implements ShouldQueue
      */
     public array $backoff = [10, 30, 60];
 
-    public int $timeout = 60;
+    public int $timeout = 90;
 
     public bool $deleteWhenMissingModels = true;
 

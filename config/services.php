@@ -50,7 +50,7 @@ return [
         'rag_similarity_threshold' => (float) env('RAG_SIMILARITY_THRESHOLD', 0.55),
         'rag_top_k' => (int) env('RAG_TOP_K', 4),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1'),
-        'timeout' => (int) env('GEMINI_TIMEOUT', 30),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 60),
         // USD per million tokens, from Google's pricing page. Empty hides the cost.
         'price_input_per_million' => env('GEMINI_PRICE_INPUT'),
         'price_output_per_million' => env('GEMINI_PRICE_OUTPUT'),
