@@ -31,6 +31,10 @@ class TicketController extends Controller
             ->where('organization_id', $request->user()->organization_id)
             ->latest();
 
+        if ($request->user()->isStaff()) {
+            $query->with('assignee:id,name');
+        }
+
         if ($request->user()->isCustomer()) {
             $query->where('user_id', $request->user()->id);
         }
@@ -166,7 +170,7 @@ class TicketController extends Controller
             $ticket->fill($fillableFields);
         }
 
-        $protectedFields = array_intersect_key($validated, array_flip(['status', 'priority', 'suggested_reply']));
+        $protectedFields = array_intersect_key($validated, array_flip(['status', 'priority', 'suggested_reply', 'assignee_id', 'team_id']));
         if (array_key_exists('priority', $protectedFields) && ($request->user()->isAgent() || $request->user()->isAdmin())) {
             $protectedFields['priority_set_by_agent'] = true;
         }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KnowledgeArticleController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketReplyController;
 use Illuminate\Http\Request;
@@ -45,5 +46,10 @@ Route::middleware('throttle:api')->group(function (): void {
         });
 
         Route::apiResource('tickets', TicketController::class);
+
+        Route::get('/staff', [TeamController::class, 'staff']);
+        Route::apiResource('teams', TeamController::class)->only(['index', 'store', 'destroy']);
+        Route::post('/teams/{team}/members', [TeamController::class, 'addMember']);
+        Route::delete('/teams/{team}/members/{user}', [TeamController::class, 'removeMember'])->whereNumber('user');
     });
 });

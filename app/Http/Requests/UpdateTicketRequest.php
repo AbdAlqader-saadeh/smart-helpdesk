@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,18 @@ class UpdateTicketRequest extends FormRequest
     public function rules(): array
     {
         $user = $this->user();
+        $ticket = $this->route('ticket');
+
+        // Assignment is staff-only and limited to the ticket's organization.
+        $assignment = $user?->isStaff() ? [
+            'assignee_id' => ['sometimes', 'nullable', 'integer', User::staffExistsRule($ticket->organization_id)],
+            'team_id' => ['sometimes', 'nullable', 'integer',
+                Rule::exists('teams', 'id')->where('organization_id', $ticket->organization_id)],
+        ] : [
+            'assignee_id' => ['missing'],
+            'team_id' => ['missing'],
+        ];
+
         $protected = [
             'user_id' => ['missing'],
             'role' => ['missing'],
@@ -37,7 +50,7 @@ class UpdateTicketRequest extends FormRequest
         ];
 
         if ($user?->isAdmin()) {
-            return array_merge($protected, [
+            return array_merge($protected, $assignment, [
                 'title' => ['sometimes', 'required', 'string', 'min:3', 'max:255'],
                 'description' => ['sometimes', 'required', 'string', 'max:5000'],
                 'category' => ['sometimes', 'nullable', 'string', 'max:100'],
@@ -48,7 +61,7 @@ class UpdateTicketRequest extends FormRequest
         }
 
         if ($user?->isAgent()) {
-            return array_merge($protected, [
+            return array_merge($protected, $assignment, [
                 'title' => ['missing'],
                 'description' => ['missing'],
                 'category' => ['missing'],
@@ -58,7 +71,7 @@ class UpdateTicketRequest extends FormRequest
             ]);
         }
 
-        return array_merge($protected, [
+        return array_merge($protected, $assignment, [
             'title' => ['sometimes', 'required', 'string', 'min:3', 'max:255'],
             'description' => ['sometimes', 'required', 'string', 'max:5000'],
             'category' => ['sometimes', 'nullable', 'string', 'max:100'],

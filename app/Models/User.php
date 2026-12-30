@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -75,6 +77,27 @@ class User extends Authenticatable
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class);
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->isAgent() || $this->isAdmin();
+    }
+
+    public function scopeStaffOf($query, int $organizationId): void
+    {
+        $query->where('organization_id', $organizationId)
+            ->whereIn('role', [self::ROLE_AGENT, self::ROLE_ADMIN]);
+    }
+
+    /**
+     * Validation rule: the ID must be an agent or admin of this organization.
+     */
+    public static function staffExistsRule(int $organizationId): Exists
+    {
+        return Rule::exists('users', 'id')
+            ->where('organization_id', $organizationId)
+            ->whereIn('role', [self::ROLE_AGENT, self::ROLE_ADMIN]);
     }
 
     public function isCustomer(): bool

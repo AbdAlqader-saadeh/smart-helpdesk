@@ -30,6 +30,9 @@ class TicketResource extends JsonResource
                 $request->user()?->isAgent() || $request->user()?->isAdmin(),
                 $this->suggested_reply,
             ),
+            'assignee_id' => $this->when((bool) $request->user()?->isStaff(), $this->assignee_id),
+            'assignee' => $this->when((bool) $request->user()?->isStaff(), fn () => $this->assignee?->only('id', 'name')),
+            'team_id' => $this->when((bool) $request->user()?->isStaff(), $this->team_id),
             'user' => $this->whenLoaded('user', fn (): array => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

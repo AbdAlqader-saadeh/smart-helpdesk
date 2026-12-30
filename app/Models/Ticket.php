@@ -119,6 +119,16 @@ class Ticket extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
+
     /**
      * Get the replies associated with the ticket in chronological order.
      */
