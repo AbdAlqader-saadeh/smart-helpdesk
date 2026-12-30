@@ -102,6 +102,8 @@
 
             <div id="detail-content" class="hidden grid lg:grid-cols-3 gap-6 items-start">
                 <div class="lg:col-span-2 space-y-5 min-w-0">
+                    @include('partials.ticket-notices')
+
                     <section class="saas-surface p-5 sm:p-6 space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="detail-id-label" class="text-xs font-mono text-base-content/50 tabular-nums ltr-isolate"></span>
@@ -240,6 +242,7 @@
                             <label for="reply-draft-input" class="text-xs font-medium uppercase tracking-wider text-base-content/55">{{ __('ui.composer_heading') }}</label>
                             <span class="text-[11px] text-base-content/50">{{ __('ui.composer_note') }}</span>
                         </div>
+                        @include('partials.canned-responses')
                         <div id="reply-error" role="alert" class="hidden rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error"></div>
                         <form id="reply-form" novalidate class="space-y-3">
                             <textarea
@@ -287,7 +290,9 @@
 
                             <div id="edit-category-group" class="hidden space-y-1">
                                 <label for="edit-category" class="block text-xs font-medium text-base-content/75">{{ __('ui.field_category') }}</label>
-                                <input id="edit-category" name="category" type="text" dir="auto" class="input input-bordered input-sm h-9 w-full bg-base-100">
+                                <select id="edit-category" name="category" class="select select-bordered select-sm h-9 w-full bg-base-100">
+                                    @include('partials.category-options')
+                                </select>
                                 <p data-edit-error="category" class="hidden text-xs text-error"></p>
                             </div>
 
@@ -324,6 +329,8 @@
                             </button>
                         </form>
                     </section>
+
+                    @include('partials.ticket-tools')
 
                     @include('partials.ticket-extras')
 

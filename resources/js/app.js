@@ -15,6 +15,8 @@ import { initWidgetPage } from './pages/widget';
 import { initVoiceInput } from './lib/voice';
 import { initAnalyticsPage } from './pages/analytics';
 import { initSsoPage } from './pages/sso';
+import { initStaffTools } from './pages/staffTools';
+import { initTagFilter } from './pages/tagFilter';
 
 document.addEventListener('DOMContentLoaded', () => {
     initLocaleSwitcher();
@@ -28,9 +30,11 @@ document.addEventListener('DOMContentLoaded', () => {
         initAuthPage();
     } else if (page === 'dashboard') {
         initDashboardPage();
+        initTagFilter();
     } else if (page === 'ticket-detail') {
         initTicketDetailPage();
         initTicketExtras();
+        initStaffTools();
     } else if (page === 'sso') {
         initSsoPage();
     } else if (page === 'analytics') {

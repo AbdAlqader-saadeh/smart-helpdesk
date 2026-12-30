@@ -24,6 +24,7 @@ class IndexTicketRequest extends FormRequest
             'assignee' => $staffOnly(['nullable', 'regex:/^(me|none|\d+)$/']),
             'team_id' => $staffOnly(['nullable', 'integer']),
             'overdue' => $staffOnly(['nullable', 'boolean']),
+            'tag' => $staffOnly(['nullable', 'integer']),
             'sort' => ['nullable', Rule::in(['newest', 'oldest', 'updated'])],
             'page' => ['nullable', 'integer', 'min:1'],
         ];

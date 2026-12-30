@@ -39,6 +39,7 @@ class TicketController extends Controller
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->when($filters['priority'] ?? null, fn ($q, $priority) => $q->where('priority', $priority))
             ->when($filters['team_id'] ?? null, fn ($q, $teamId) => $q->where('team_id', $teamId))
+            ->when($filters['tag'] ?? null, fn ($q, $tagId) => $q->whereHas('tags', fn ($tags) => $tags->whereKey($tagId)))
             ->when($filters['assignee'] ?? null, fn ($q, $assignee) => match ($assignee) {
                 'none' => $q->whereNull('assignee_id'),
                 'me' => $q->where('assignee_id', $user->id),

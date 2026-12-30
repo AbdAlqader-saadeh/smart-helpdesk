@@ -1,4 +1,5 @@
 import { ApiError, apiRequest, fetchCurrentUser } from '../lib/api';
+import { translateCategory } from '../lib/category';
 import { el } from '../lib/dom';
 import { t } from '../lib/i18n';
 import { renderSidebarUser } from '../lib/sidebar';
@@ -47,7 +48,8 @@ export async function initAnalyticsPage() {
         ])));
         document.getElementById('analytics-charts').append(
             chart(t('an_per_day'), data.per_day.filter((day) => day.count > 0).map((day) => [day.date.slice(5), day.count])),
-            ...['status', 'priority', 'category', 'sentiment'].map((key) => chart(t(`an_${key}`), Object.entries(data[key]))),
+            ...['status', 'priority', 'category', 'sentiment'].map((key) => chart(t(`an_${key}`), Object.entries(data[key])
+                .map(([label, count]) => [key === 'category' ? translateCategory(label) : label, count]))),
         );
     } catch (error) {
         const node = document.getElementById('analytics-error');

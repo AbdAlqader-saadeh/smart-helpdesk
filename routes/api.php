@@ -133,6 +133,8 @@ Route::middleware(['throttle:api', 'mcp.reject'])->group(function (): void {
         Route::patch('/users/{user}', [UserController::class, 'update'])->whereNumber('user');
         Route::apiResource('invitations', InvitationController::class)->only(['index', 'store', 'destroy'])->whereNumber('invitation');
 
+        require __DIR__.'/api_staff_tools.php';
+
         Route::get('/staff', [TeamController::class, 'staff']);
         Route::get('/audit-logs', [AuditLogController::class, 'index']);
         Route::get('/tickets/{ticket}/history', [AuditLogController::class, 'ticket']);

@@ -60,7 +60,9 @@ class HighPriorityTicketNotification extends Notification
 
         $priorityLabel = trans($priorityKey, [], $locale);
         $statusLabel = trans($statusKey, [], $locale);
-        $categoryLabel = $this->ticket->category ?: trans('messages.uncategorized', [], $locale);
+        $categoryLabel = $this->ticket->category
+            ? Ticket::categoryLabel($this->ticket->category, $locale)
+            : trans('messages.uncategorized', [], $locale);
         $priorityUpper = strtoupper((string) $this->ticket->priority);
 
         $subject = trans('messages.email_subject', [
@@ -99,7 +101,9 @@ class HighPriorityTicketNotification extends Notification
         $priorityUpper = strtoupper((string) $this->ticket->priority);
         $priorityLabel = trans("messages.priority_{$this->ticket->priority}", [], $locale);
         $statusLabel = trans("messages.status_{$this->ticket->status}", [], $locale);
-        $categoryLabel = $this->ticket->category ?: trans('messages.uncategorized', [], $locale);
+        $categoryLabel = $this->ticket->category
+            ? Ticket::categoryLabel($this->ticket->category, $locale)
+            : trans('messages.uncategorized', [], $locale);
 
         $lines = [
             trans('messages.telegram_alert_header', [

@@ -1,5 +1,6 @@
 import { ApiError, apiRequest, fetchCurrentUser } from '../lib/api';
 import { createPriorityBadge, createStatusBadge } from '../lib/badges';
+import { translateCategory } from '../lib/category';
 import { clear, el, formatRelativeTime } from '../lib/dom';
 import { t, translatePriority, translateStatus } from '../lib/i18n';
 import { listenForActivity, showActivityNotice } from '../lib/realtime';
@@ -50,6 +51,7 @@ export async function initDashboardPage() {
     const prioritySelect = document.getElementById('filter-priority');
     const clearFiltersBtn = document.getElementById('clear-filters-btn');
     const assigneeSelect = document.getElementById('filter-assignee');
+    const tagSelect = document.getElementById('filter-tag');
 
     const createModal = document.getElementById('create-ticket-modal');
     const createForm = document.getElementById('create-ticket-form');
@@ -72,6 +74,7 @@ export async function initDashboardPage() {
             status: '',
             priority: '',
             assignee: '',
+            tag: '',
         },
     };
 
@@ -255,7 +258,7 @@ export async function initDashboardPage() {
                             ? el('span', {
                                   dir: 'auto',
                                   className: 'px-2 py-0.5 rounded-md text-xs bg-base-300 text-base-content/75',
-                                  text: ticket.category,
+                                  text: translateCategory(ticket.category),
                               })
                             : el('span', { className: 'text-xs text-base-content/40', text: t('pending') }),
                     ]),
@@ -370,7 +373,8 @@ export async function initDashboardPage() {
     };
 
     const clearFilters = () => {
-        state.filters = { search: '', status: '', priority: '', assignee: '' };
+        state.filters = { search: '', status: '', priority: '', assignee: '', tag: '' };
+        if (tagSelect) tagSelect.value = '';
         if (assigneeSelect) assigneeSelect.value = '';
         if (searchInput) searchInput.value = '';
         if (statusSelect) statusSelect.value = '';
@@ -385,7 +389,7 @@ export async function initDashboardPage() {
         searchTimer = window.setTimeout(applyFilters, 300);
     });
 
-    for (const [select, key] of [[statusSelect, 'status'], [prioritySelect, 'priority'], [assigneeSelect, 'assignee']]) {
+    for (const [select, key] of [[statusSelect, 'status'], [prioritySelect, 'priority'], [assigneeSelect, 'assignee'], [tagSelect, 'tag']]) {
         select?.addEventListener('change', () => {
             state.filters[key] = select.value;
             applyFilters();

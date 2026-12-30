@@ -123,7 +123,7 @@ class LocalizationTest extends TestCase
                     'content' => [[
                         'type' => 'text',
                         'text' => json_encode([
-                            'category' => 'المدفوعات',
+                            'category' => 'billing',
                             'priority' => 'urgent',
                             'sentiment' => 'angry',
                             'suggested_reply' => 'نعتذر عن هذا الخلل المؤقت، فريق المدفوعات يتابع المشكلة حالياً.',
@@ -136,7 +136,7 @@ class LocalizationTest extends TestCase
         (new AnalyzeTicketJob($ticket))->handle($this->app->make(AiTicketService::class));
 
         $ticket->refresh();
-        $this->assertSame('المدفوعات', $ticket->category);
+        $this->assertSame('billing', $ticket->category);
         $this->assertSame('urgent', $ticket->priority);
         $this->assertSame('نعتذر عن هذا الخلل المؤقت، فريق المدفوعات يتابع المشكلة حالياً.', $ticket->suggested_reply);
 

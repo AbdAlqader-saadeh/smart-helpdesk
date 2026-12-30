@@ -93,7 +93,7 @@ class TicketApiTest extends TestCase
         $response = $this->postJson('/api/tickets', [
             'title' => 'Cannot login',
             'description' => 'Getting 500 error on sign-in.',
-            'category' => 'auth',
+            'category' => 'account',
         ]);
 
         $response->assertCreated()
@@ -101,7 +101,7 @@ class TicketApiTest extends TestCase
             ->assertJsonPath('data.title', 'Cannot login')
             ->assertJsonPath('data.status', 'open')
             ->assertJsonPath('data.priority', 'medium')
-            ->assertJsonPath('data.category', 'auth')
+            ->assertJsonPath('data.category', 'account')
             ->assertJsonMissingPath('data.suggested_reply')
             ->assertJsonMissingPath('data.embedding');
 
@@ -247,7 +247,7 @@ class TicketApiTest extends TestCase
             'description' => 'Created by admin',
             'status' => 'resolved',
             'priority' => 'urgent',
-            'category' => 'ops',
+            'category' => 'technical',
             'suggested_reply' => 'Done.',
         ])->assertCreated()
             ->assertJsonPath('data.status', 'resolved')

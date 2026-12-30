@@ -81,9 +81,8 @@ class InboundMessages
 
     private function openTicket(Channel $channel, User $user, string $subject): ?Ticket
     {
-        $query = Ticket::where('organization_id', $channel->organization_id)
-            ->where('user_id', $user->id)
-            ->whereNotIn('status', ['resolved', 'closed']);
+        $own = Ticket::where('organization_id', $channel->organization_id)->where('user_id', $user->id);
+        $query = (clone $own)->whereNotIn('status', ['resolved', 'closed']);
 
         // Chats are one conversation; email threads by the tag in the subject.
         if (in_array($channel->type, ['telegram', 'whatsapp'], true)) {
@@ -93,9 +92,13 @@ class InboundMessages
         if (preg_match('/\[#(\d+)-[0-9a-f]{10}\]/', $subject, $match) !== 1) {
             return null;
         }
-        $ticket = $query->find((int) $match[1]);
+        $ticket = (clone $own)->find((int) $match[1]);
+        if (! $ticket || ! str_contains($subject, self::threadTag($ticket))) {
+            return null;
+        }
 
-        return $ticket && str_contains($subject, self::threadTag($ticket)) ? $ticket : null;
+        // An old email thread of a merged ticket continues on the ticket it was merged into.
+        return $query->find($ticket->merged_into_id ?? $ticket->id);
     }
 
     private function contact(Channel $channel, string $from, string $name): ?User

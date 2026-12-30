@@ -22,6 +22,7 @@ class TicketResource extends JsonResource
             'status' => $this->status,
             'priority' => $this->priority,
             'category' => $this->category,
+            'merged_into_id' => $this->merged_into_id,
             'sentiment' => $this->when(
                 $request->user()?->isAgent() || $request->user()?->isAdmin(),
                 $this->sentiment,

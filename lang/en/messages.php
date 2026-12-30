@@ -53,4 +53,7 @@ return [
     'telegram_category' => 'Category: :category',
     'telegram_status' => 'Status: :status',
     'telegram_action' => 'Action: Open the helpdesk dashboard to review details.',
+    'too_many_tags' => 'This ticket already has the maximum number of tags.',
+    'merge_already_merged' => 'One of these tickets has already been merged.',
+    'ticket_merged' => 'This ticket was merged. Reply on the ticket it was merged into.',
 ];

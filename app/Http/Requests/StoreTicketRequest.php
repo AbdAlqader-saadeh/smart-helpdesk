@@ -27,7 +27,7 @@ class StoreTicketRequest extends FormRequest
         $rules = [
             'title' => ['required', 'string', 'min:3', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
-            'category' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'category' => ['sometimes', 'nullable', 'string', Rule::in(Ticket::CATEGORIES)],
             'user_id' => ['missing'],
             'role' => ['missing'],
             'embedding' => ['missing'],

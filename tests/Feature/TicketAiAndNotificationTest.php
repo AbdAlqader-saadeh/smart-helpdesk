@@ -98,7 +98,7 @@ class TicketAiAndNotificationTest extends TestCase
                         'content' => [[
                             'type' => 'text',
                             'text' => json_encode([
-                                'category' => '  payments  ',
+                                'category' => '  billing  ',
                                 'priority' => $priority,
                                 'sentiment' => 'neutral',
                                 'suggested_reply' => 'We are checking the 502 payment errors.',
@@ -112,7 +112,7 @@ class TicketAiAndNotificationTest extends TestCase
         (new AnalyzeTicketJob($ticket))->handle($this->app->make(AiTicketService::class));
 
         $ticket->refresh();
-        $this->assertSame('payments', $ticket->category);
+        $this->assertSame('billing', $ticket->category);
         $this->assertSame($priority, $ticket->priority);
         $this->assertSame('We are checking the 502 payment errors.', $ticket->suggested_reply);
 

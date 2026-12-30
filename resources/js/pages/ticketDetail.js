@@ -1,5 +1,6 @@
 import { ApiError, apiRequest, fetchCurrentUser } from '../lib/api';
 import { createPriorityBadge, createSentimentBadge, createStatusBadge } from '../lib/badges';
+import { CATEGORIES, translateCategory } from '../lib/category';
 import { clear, cloneIcon, el, formatFullDate } from '../lib/dom';
 import { t, translatePriority, translateRole, translateStatus } from '../lib/i18n';
 import { renderSidebarUser } from '../lib/sidebar';
@@ -194,7 +195,7 @@ export async function initTicketDetailPage() {
                 time: '',
                 badges: ticket.category
                     ? [
-                          el('span', { dir: 'auto', className: 'px-2 py-0.5 rounded-full text-xs bg-base-300 text-base-content/80', text: ticket.category }),
+                          el('span', { dir: 'auto', className: 'px-2 py-0.5 rounded-full text-xs bg-base-300 text-base-content/80', text: translateCategory(ticket.category) }),
                           createPriorityBadge(ticket.priority),
                       ]
                     : [],
@@ -339,7 +340,7 @@ export async function initTicketDetailPage() {
         if (categoryBadge) {
             if (ticket.category) {
                 categoryBadge.setAttribute('dir', 'auto');
-                categoryBadge.textContent = ticket.category;
+                categoryBadge.textContent = translateCategory(ticket.category);
                 categoryBadge.classList.remove('hidden');
             } else {
                 categoryBadge.classList.add('hidden');
@@ -745,6 +746,11 @@ export async function initTicketDetailPage() {
                 description: inputs.description?.value.trim() || '',
                 category: inputs.category?.value.trim() || null,
             };
+        }
+
+        // An unmapped old category is not in the list: leave it alone unless another is picked.
+        if (payload.category === null && currentTicket?.category && !CATEGORIES.includes(currentTicket.category)) {
+            delete payload.category;
         }
 
         saveBtn.disabled = true;

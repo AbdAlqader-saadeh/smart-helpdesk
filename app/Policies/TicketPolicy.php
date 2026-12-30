@@ -91,6 +91,14 @@ class TicketPolicy
     }
 
     /**
+     * Tags, merging and seeing who else is viewing are staff tools.
+     */
+    public function useStaffTools(User $user, Ticket $ticket): bool
+    {
+        return $user->isAgent();
+    }
+
+    /**
      * Only the customer who opened a finished ticket may rate it, and only once.
      */
     public function rate(User $user, Ticket $ticket): bool
@@ -98,7 +106,8 @@ class TicketPolicy
         return $user->isCustomer()
             && (int) $ticket->user_id === (int) $user->id
             && in_array($ticket->status, ['resolved', 'closed'], true)
-            && $ticket->csat_submitted_at === null;
+            && $ticket->csat_submitted_at === null
+            && $ticket->merged_into_id === null;
     }
 
     /**

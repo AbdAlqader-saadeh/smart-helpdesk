@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -25,6 +26,9 @@ class Ticket extends Model
     public const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 
     public const SENTIMENTS = ['positive', 'neutral', 'negative', 'angry'];
+
+    /** Language-neutral keys; labels are the "category_<key>" lines of the ui language files. */
+    public const CATEGORIES = ['billing', 'account', 'technical', 'security', 'feature_request', 'general'];
 
     /**
      * The attributes that are mass assignable.
@@ -133,6 +137,19 @@ class Ticket extends Model
     }
 
     /**
+     * Translated name of a category key; values outside the fixed set are returned as they are.
+     */
+    public static function categoryLabel(string $category, ?string $locale = null): string
+    {
+        return in_array($category, self::CATEGORIES, true) ? trans("ui.category_{$category}", [], $locale) : $category;
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->orderBy('name');
+    }
+
+    /**
      * Get the user that owns the ticket.
      */
     public function user(): BelongsTo
@@ -161,6 +178,10 @@ class Ticket extends Model
             foreach (['title', 'description', 'category'] as $column) {
                 $q->orWhereRaw("{$column} like ? escape '!'", [$like]);
             }
+
+            // People search by the label they see, in either language.
+            $q->orWhereIn('category', array_filter(self::CATEGORIES, static fn (string $key): bool => collect(['en', 'ar'])
+                ->contains(fn (string $locale): bool => mb_stripos(self::categoryLabel($key, $locale), $term) !== false)));
 
             if (preg_match('/^#?(\d+)$/', $term, $match)) {
                 $q->orWhere('id', (int) $match[1]);

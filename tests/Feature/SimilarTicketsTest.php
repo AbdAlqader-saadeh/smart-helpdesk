@@ -109,7 +109,7 @@ class SimilarTicketsTest extends TestCase
         Queue::assertPushed(GenerateTicketEmbeddingJob::class, 1);
 
         // Category-only update does NOT recompute.
-        $this->patchJson("/api/tickets/{$ticketId}", ['category' => 'payments'])->assertOk();
+        $this->patchJson("/api/tickets/{$ticketId}", ['category' => 'account'])->assertOk();
         Queue::assertPushed(GenerateTicketEmbeddingJob::class, 1);
 
         // Title-only update DOES recompute.

@@ -156,6 +156,10 @@
                                 <option value="urgent">{{ __('ui.priority_urgent') }}</option>
                             </select>
 
+                            <select id="filter-tag" aria-label="{{ __('ui.filter_by_tag') }}" class="hidden select select-bordered select-sm h-9 bg-base-100">
+                                <option value="">{{ __('ui.all_tags') }}</option>
+                            </select>
+
                             <button type="button" id="clear-filters-btn" class="hidden btn btn-ghost btn-sm h-9 text-xs">
                                 {{ __('ui.reset') }}
                             </button>
@@ -256,7 +260,9 @@
 
             <div class="space-y-1.5">
                 <label for="create-category" class="block text-xs font-medium text-base-content/80">{{ __('ui.field_category') }} <span class="text-base-content/45 font-normal">{{ __('ui.optional') }}</span></label>
-                <input id="create-category" name="category" type="text" placeholder="{{ __('ui.field_category_placeholder') }}" class="input input-bordered input-sm h-9 w-full bg-base-100">
+                <select id="create-category" name="category" class="select select-bordered select-sm h-9 w-full bg-base-100">
+                    @include('partials.category-options')
+                </select>
                 <p data-create-error="category" class="hidden text-xs text-error"></p>
             </div>
 

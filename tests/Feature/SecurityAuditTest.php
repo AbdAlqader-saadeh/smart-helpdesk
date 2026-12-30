@@ -332,7 +332,7 @@ class SecurityAuditTest extends TestCase
 
             return str_contains($text, '[URGENT]')
                 && str_contains($text, "Ticket #{$ticket->id}")
-                && str_contains($text, 'security')
+                && str_contains($text, 'Security')
                 && ! str_contains($text, 'sk-live-999')
                 && ! str_contains($text, 'MyRawPassword!')
                 && ! str_contains($text, '4242-4242')

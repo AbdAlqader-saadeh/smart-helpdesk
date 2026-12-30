@@ -54,4 +54,7 @@ return [
     'telegram_category' => 'التصنيف: :category',
     'telegram_status' => 'الحالة: :status',
     'telegram_action' => 'الإجراء: افتح لوحة التحكم لمراجعة تفاصيل التذكرة.',
+    'too_many_tags' => 'وصلت هذه التذكرة إلى الحد الأقصى من الوسوم.',
+    'merge_already_merged' => 'إحدى التذكرتين مدمجة مسبقاً.',
+    'ticket_merged' => 'تم دمج هذه التذكرة. اكتب ردك على التذكرة التي دُمجت فيها.',
 ];

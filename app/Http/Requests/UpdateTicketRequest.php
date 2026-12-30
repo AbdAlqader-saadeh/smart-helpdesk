@@ -53,7 +53,7 @@ class UpdateTicketRequest extends FormRequest
             return array_merge($protected, $assignment, [
                 'title' => ['sometimes', 'required', 'string', 'min:3', 'max:255'],
                 'description' => ['sometimes', 'required', 'string', 'max:5000'],
-                'category' => ['sometimes', 'nullable', 'string', 'max:100'],
+                'category' => ['sometimes', 'nullable', 'string', Rule::in(Ticket::CATEGORIES)],
                 'suggested_reply' => ['sometimes', 'nullable', 'string', 'max:4000'],
                 'status' => ['sometimes', 'required', 'string', Rule::in(Ticket::STATUSES)],
                 'priority' => ['sometimes', 'required', 'string', Rule::in(Ticket::PRIORITIES)],
@@ -74,7 +74,7 @@ class UpdateTicketRequest extends FormRequest
         return array_merge($protected, $assignment, [
             'title' => ['sometimes', 'required', 'string', 'min:3', 'max:255'],
             'description' => ['sometimes', 'required', 'string', 'max:5000'],
-            'category' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'category' => ['sometimes', 'nullable', 'string', Rule::in(Ticket::CATEGORIES)],
             'status' => ['missing'],
             'priority' => ['missing'],
             'suggested_reply' => ['missing'],

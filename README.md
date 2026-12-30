@@ -55,6 +55,8 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **Audit log:** append-only; `GET /api/audit-logs` (admin), `GET /api/tickets/{ticket}/history` (staff).
 - **Search:** `GET /api/tickets?search=&status=&priority=&assignee=me|none|{id}&team_id=&overdue=1&sort=newest|oldest|updated`, counts at `GET /api/tickets/stats`.
 - **CSAT:** the ticket owner rates a resolved or closed ticket once, `POST /api/tickets/{ticket}/rating`; staff see the average in `/api/tickets/stats`.
+- **Categories:** a fixed set (`billing`, `account`, `technical`, `security`, `feature_request`, `general`) used by the AI and validation; the UI shows translated labels.
+- **Staff tools:** tags (`/api/tickets/{ticket}/tags`, filter with `?tag={id}`), canned responses (`/api/canned-responses`), merging a customer's duplicate tickets (`POST /api/tickets/{ticket}/merge` with `target_id`), and a warning when a colleague has the same ticket open (`POST /api/tickets/{ticket}/viewing`).
 - **Invitations and roles:** `POST /api/invitations` (admin), `POST /api/invitations/accept` (public, 7-day single-use link), `GET /api/users`, `PATCH /api/users/{user}`.
 - **Password reset:** `POST /api/forgot-password`, `POST /api/reset-password`; resetting signs out every device.
 - **Two-factor login:** `POST /api/two-factor`, `POST /api/two-factor/confirm`, `DELETE /api/two-factor`; login then also takes `code` (authenticator or recovery code).

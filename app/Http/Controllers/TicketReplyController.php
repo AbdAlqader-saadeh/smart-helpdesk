@@ -37,6 +37,8 @@ class TicketReplyController extends Controller
      */
     public function store(StoreTicketReplyRequest $request, Ticket $ticket): JsonResponse
     {
+        abort_if($ticket->merged_into_id !== null, Response::HTTP_UNPROCESSABLE_ENTITY, __('messages.ticket_merged'));
+
         $reply = new TicketReply([
             'body' => trim($request->validated('body')),
         ]);

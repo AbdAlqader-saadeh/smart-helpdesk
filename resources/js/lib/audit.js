@@ -1,3 +1,4 @@
+import { translateCategory } from './category';
 import { el, formatFullDate } from './dom';
 import { t, translatePriority, translateStatus } from './i18n';
 
@@ -10,6 +11,7 @@ export function auditItem(entry, { withSubject = false } = {}) {
                 if (v === null || v === undefined) return '—';
                 if (field === 'status') return translateStatus(v);
                 if (field === 'priority') return translatePriority(v);
+                if (field === 'category') return translateCategory(v);
                 return String(v);
             };
             return `${label}: ${show(value.from)} ← ${show(value.to)}`.replace('←', t('audit_arrow'));
