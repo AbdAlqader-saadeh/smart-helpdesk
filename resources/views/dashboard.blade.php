@@ -132,6 +132,12 @@
                         </label>
 
                         <div class="flex flex-wrap items-center gap-2">
+                            <select id="filter-assignee" aria-label="{{ __('ui.filter_by_assignee') }}" class="hidden select select-bordered select-sm h-9 bg-base-100">
+                                <option value="">{{ __('ui.all_assignees') }}</option>
+                                <option value="me">{{ __('ui.assigned_to_me') }}</option>
+                                <option value="none">{{ __('ui.unassigned') }}</option>
+                            </select>
+
                             <label class="sr-only" for="filter-status">{{ __('ui.filter_by_status') }}</label>
                             <select id="filter-status" class="select select-bordered select-sm h-9 bg-base-100">
                                 <option value="">{{ __('ui.all_statuses') }}</option>

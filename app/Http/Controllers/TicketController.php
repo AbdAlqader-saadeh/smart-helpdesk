@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexTicketRequest;
 use App\Http\Requests\StoreTicketRequest;
 use App\Http\Requests\UpdateTicketRequest;
 use App\Http\Resources\TicketResource;
@@ -21,25 +22,60 @@ use RuntimeException;
 class TicketController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * List, search and filter the tickets visible to the user.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexTicketRequest $request): AnonymousResourceCollection
+    {
+        $user = $request->user();
+        $filters = $request->validated();
+
+        $query = Ticket::query()
+            ->visibleTo($user)
+            ->when($user->isStaff(), fn ($q) => $q->with('assignee:id,name'))
+            ->when($filters['search'] ?? null, fn ($q, $term) => $q->search($term))
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['priority'] ?? null, fn ($q, $priority) => $q->where('priority', $priority))
+            ->when($filters['team_id'] ?? null, fn ($q, $teamId) => $q->where('team_id', $teamId))
+            ->when($filters['assignee'] ?? null, fn ($q, $assignee) => match ($assignee) {
+                'none' => $q->whereNull('assignee_id'),
+                'me' => $q->where('assignee_id', $user->id),
+                default => $q->where('assignee_id', (int) $assignee),
+            })
+            ->when($request->boolean('overdue'), fn ($q) => $q
+                ->whereNull('resolved_at')
+                ->whereNotNull('resolution_breached_at'));
+
+        match ($filters['sort'] ?? 'newest') {
+            'oldest' => $query->oldest()->orderBy('id'),
+            'updated' => $query->latest('updated_at')->orderByDesc('id'),
+            default => $query->latest()->orderByDesc('id'),
+        };
+
+        return TicketResource::collection($query->paginate(15)->withQueryString());
+    }
+
+    /**
+     * Ticket counts by status and priority for the dashboard cards.
+     */
+    public function stats(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', Ticket::class);
 
-        $query = Ticket::query()
-            ->where('organization_id', $request->user()->organization_id)
-            ->latest();
+        $count = fn (string $column, array $keys) => array_merge(
+            array_fill_keys($keys, 0),
+            Ticket::query()->visibleTo($request->user())
+                ->selectRaw("{$column}, count(*) as total")
+                ->groupBy($column)
+                ->pluck('total', $column)
+                ->map(fn ($total) => (int) $total)
+                ->all(),
+        );
 
-        if ($request->user()->isStaff()) {
-            $query->with('assignee:id,name');
-        }
-
-        if ($request->user()->isCustomer()) {
-            $query->where('user_id', $request->user()->id);
-        }
-
-        return TicketResource::collection($query->paginate(15));
+        return response()->json(['data' => [
+            'total' => Ticket::query()->visibleTo($request->user())->count(),
+            'status' => $count('status', Ticket::STATUSES),
+            'priority' => $count('priority', Ticket::PRIORITIES),
+        ]]);
     }
 
     /**

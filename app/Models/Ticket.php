@@ -6,6 +6,7 @@ use App\Models\Concerns\BelongsToOrganization;
 use App\Observers\AuditObserver;
 use App\Observers\TicketSlaObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -133,6 +134,34 @@ class Ticket extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Tickets this user is allowed to list: their organization, and for customers their own.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where('organization_id', $user->organization_id)
+            ->when($user->isCustomer(), fn (Builder $q) => $q->where('user_id', $user->id));
+    }
+
+    /**
+     * Match the title, description, category or ticket number.
+     */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        // "!" escapes the LIKE wildcards on both MySQL and SQLite.
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+
+        $query->where(function (Builder $q) use ($term, $like): void {
+            foreach (['title', 'description', 'category'] as $column) {
+                $q->orWhereRaw("{$column} like ? escape '!'", [$like]);
+            }
+
+            if (preg_match('/^#?(\d+)$/', $term, $match)) {
+                $q->orWhere('id', (int) $match[1]);
+            }
+        });
     }
 
     public function assignee(): BelongsTo

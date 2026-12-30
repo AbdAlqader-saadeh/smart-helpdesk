@@ -48,6 +48,7 @@ export async function initDashboardPage() {
     const statusSelect = document.getElementById('filter-status');
     const prioritySelect = document.getElementById('filter-priority');
     const clearFiltersBtn = document.getElementById('clear-filters-btn');
+    const assigneeSelect = document.getElementById('filter-assignee');
 
     const createModal = document.getElementById('create-ticket-modal');
     const createForm = document.getElementById('create-ticket-form');
@@ -59,15 +60,17 @@ export async function initDashboardPage() {
 
     const state = {
         user: null,
-        allTickets: [],
+        tickets: [],
+        matching: 0,
+        stats: null,
         page: 1,
         lastPage: 1,
         total: 0,
-        statsTruncated: false,
         filters: {
             search: '',
             status: '',
             priority: '',
+            assignee: '',
         },
     };
 
@@ -113,13 +116,8 @@ export async function initDashboardPage() {
     };
 
     const renderStats = () => {
-        const statusCounts = { open: 0, in_progress: 0, resolved: 0, closed: 0 };
-        const priorityCounts = { low: 0, medium: 0, high: 0, urgent: 0 };
-
-        for (const ticket of state.allTickets) {
-            if (ticket.status in statusCounts) statusCounts[ticket.status]++;
-            if (ticket.priority in priorityCounts) priorityCounts[ticket.priority]++;
-        }
+        const statusCounts = state.stats?.status ?? {};
+        const priorityCounts = state.stats?.priority ?? {};
 
         const makeStatCard = (label, dot, count, isSelected, onClick) =>
             el(
@@ -146,10 +144,10 @@ export async function initDashboardPage() {
         STATUS_META.forEach((item) => {
             const active = state.filters.status === item.key;
             statusGrid?.appendChild(
-                makeStatCard(translateStatus(item.key), item.dot, statusCounts[item.key], active, () => {
+                makeStatCard(translateStatus(item.key), item.dot, statusCounts[item.key] ?? 0, active, () => {
                     state.filters.status = active ? '' : item.key;
                     if (statusSelect) statusSelect.value = state.filters.status;
-                    renderAll();
+                    applyFilters();
                 })
             );
         });
@@ -158,66 +156,35 @@ export async function initDashboardPage() {
         PRIORITY_META.forEach((item) => {
             const active = state.filters.priority === item.key;
             priorityGrid?.appendChild(
-                makeStatCard(translatePriority(item.key), item.dot, priorityCounts[item.key], active, () => {
+                makeStatCard(translatePriority(item.key), item.dot, priorityCounts[item.key] ?? 0, active, () => {
                     state.filters.priority = active ? '' : item.key;
                     if (prioritySelect) prioritySelect.value = state.filters.priority;
-                    renderAll();
+                    applyFilters();
                 })
             );
         });
 
+        const total = state.stats?.total ?? 0;
         if (statsScopeNote) {
-            statsScopeNote.textContent = state.statsTruncated
-                ? t('stats_truncated', { shown: state.allTickets.length, total: state.total })
-                : t('total_count', { total: state.total });
+            statsScopeNote.textContent = t('total_count', { total });
         }
         if (headerCount) {
-            headerCount.textContent = String(state.total);
+            headerCount.textContent = String(total);
             headerCount.classList.remove('hidden');
         }
     };
 
-    const getFilteredTickets = () => {
-        const q = state.filters.search.trim().toLowerCase();
-        return state.allTickets.filter((ticket) => {
-            if (state.filters.status && ticket.status !== state.filters.status) {
-                return false;
-            }
-            if (state.filters.priority && ticket.priority !== state.filters.priority) {
-                return false;
-            }
-            if (!q) {
-                return true;
-            }
-            const haystack = [
-                `#${ticket.id}`,
-                String(ticket.id),
-                ticket.title || '',
-                ticket.description || '',
-                ticket.category || '',
-                ticket.status || '',
-                translateStatus(ticket.status),
-                ticket.priority || '',
-                translatePriority(ticket.priority),
-            ]
-                .join(' ')
-                .toLowerCase();
-            return haystack.includes(q);
-        });
-    };
-
     const hasActiveFilters = () =>
-        Boolean(state.filters.search.trim() || state.filters.status || state.filters.priority);
+        Boolean(Object.values(state.filters).some((value) => value.trim()));
 
     const renderTable = () => {
-        const filtered = getFilteredTickets();
         const activeFilters = hasActiveFilters();
         const canCreate = state.user && (state.user.role === 'customer' || state.user.role === 'admin');
 
         clearFiltersBtn?.classList.toggle('hidden', !activeFilters);
         clear(tableBody);
 
-        if (filtered.length === 0) {
+        if (state.tickets.length === 0) {
             emptyState?.classList.remove('hidden');
             if (activeFilters) {
                 if (emptyTitle) emptyTitle.textContent = t('empty_match_title');
@@ -239,12 +206,9 @@ export async function initDashboardPage() {
 
         emptyState?.classList.add('hidden');
 
-        const perPage = 15;
-        const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-        state.lastPage = totalPages;
-        if (state.page > totalPages) state.page = totalPages;
-        const start = (state.page - 1) * perPage;
-        const pageItems = filtered.slice(start, start + perPage);
+        const totalPages = state.lastPage;
+        const start = (state.page - 1) * 15;
+        const pageItems = state.tickets;
 
         for (const ticket of pageItems) {
             const navigate = () => {
@@ -307,7 +271,7 @@ export async function initDashboardPage() {
             showingText.textContent = t(activeFilters ? 'showing_filtered' : 'showing_tickets', {
                 from: start + 1,
                 to: start + pageItems.length,
-                total: filtered.length,
+                total: state.matching,
             });
         }
 
@@ -326,80 +290,103 @@ export async function initDashboardPage() {
         renderTable();
     };
 
+    // Only the newest request may paint: a slow earlier search must not overwrite it.
+    let requestId = 0;
+
+    const ticketsUrl = () => {
+        const params = new URLSearchParams({ page: String(state.page) });
+        for (const [key, value] of Object.entries(state.filters)) {
+            if (value.trim()) params.set(key, value.trim());
+        }
+        return `/api/tickets?${params}`;
+    };
+
+    const showLoadError = (error) => {
+        if (error instanceof ApiError && error.status === 401) {
+            showAuthGate();
+            return;
+        }
+        const msg = error instanceof ApiError ? error.message : t('unable_load_tickets');
+        if (errorText) errorText.textContent = msg;
+        errorBanner?.classList.remove('hidden');
+        clear(tableBody);
+        clear(statusGrid);
+        clear(priorityGrid);
+        if (showingText) showingText.textContent = t('failed_load_tickets');
+        showToast(msg, 'error');
+    };
+
+    const loadPage = async () => {
+        const current = ++requestId;
+        const response = await apiRequest(ticketsUrl());
+        if (current !== requestId) return false;
+
+        state.tickets = Array.isArray(response?.data) ? response.data : [];
+        state.lastPage = Number(response?.meta?.last_page || 1);
+        state.matching = Number(response?.meta?.total ?? state.tickets.length);
+        return true;
+    };
+
+    const applyFilters = async () => {
+        state.page = 1;
+        errorBanner?.classList.add('hidden');
+        try {
+            if (await loadPage()) renderAll();
+        } catch (error) {
+            showLoadError(error);
+        }
+    };
+
+    const goToPage = async (page) => {
+        state.page = page;
+        try {
+            if (await loadPage()) renderTable();
+        } catch (error) {
+            showLoadError(error);
+        }
+    };
+
     const loadTickets = async (showSpinnerToast = false) => {
         errorBanner?.classList.add('hidden');
         renderStatsSkeletons();
         renderTableSkeletons();
+        state.page = 1;
 
         try {
-            const first = await apiRequest('/api/tickets?page=1');
-            const items = Array.isArray(first?.data) ? [...first.data] : [];
-            const lastPage = Number(first?.meta?.last_page || 1);
-            const total = Number(first?.meta?.total ?? items.length);
-
-            const maxPagesToFetch = Math.min(lastPage, 10);
-            if (maxPagesToFetch > 1) {
-                const rest = await Promise.all(
-                    Array.from({ length: maxPagesToFetch - 1 }, (_, i) => apiRequest(`/api/tickets?page=${i + 2}`))
-                );
-                for (const res of rest) {
-                    if (Array.isArray(res?.data)) {
-                        items.push(...res.data);
-                    }
-                }
-            }
-
-            state.allTickets = items;
-            state.total = total;
-            state.statsTruncated = lastPage > maxPagesToFetch;
-            state.page = 1;
+            const [stats] = await Promise.all([apiRequest('/api/tickets/stats'), loadPage()]);
+            state.stats = stats?.data ?? null;
             renderAll();
 
             if (showSpinnerToast) {
                 showToast(t('tickets_refreshed'), 'info');
             }
         } catch (error) {
-            if (error instanceof ApiError && error.status === 401) {
-                showAuthGate();
-                return;
-            }
-            const msg = error instanceof ApiError ? error.message : t('unable_load_tickets');
-            if (errorText) errorText.textContent = msg;
-            errorBanner?.classList.remove('hidden');
-            clear(tableBody);
-            clear(statusGrid);
-            clear(priorityGrid);
-            if (showingText) showingText.textContent = t('failed_load_tickets');
-            showToast(msg, 'error');
+            showLoadError(error);
         }
     };
 
     const clearFilters = () => {
-        state.filters = { search: '', status: '', priority: '' };
-        state.page = 1;
+        state.filters = { search: '', status: '', priority: '', assignee: '' };
+        if (assigneeSelect) assigneeSelect.value = '';
         if (searchInput) searchInput.value = '';
         if (statusSelect) statusSelect.value = '';
         if (prioritySelect) prioritySelect.value = '';
-        renderAll();
+        applyFilters();
     };
 
+    let searchTimer;
     searchInput?.addEventListener('input', () => {
         state.filters.search = searchInput.value;
-        state.page = 1;
-        renderTable();
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(applyFilters, 300);
     });
 
-    statusSelect?.addEventListener('change', () => {
-        state.filters.status = statusSelect.value;
-        state.page = 1;
-        renderTable();
-    });
-
-    prioritySelect?.addEventListener('change', () => {
-        state.filters.priority = prioritySelect.value;
-        state.page = 1;
-        renderTable();
-    });
+    for (const [select, key] of [[statusSelect, 'status'], [prioritySelect, 'priority'], [assigneeSelect, 'assignee']]) {
+        select?.addEventListener('change', () => {
+            state.filters[key] = select.value;
+            applyFilters();
+        });
+    }
 
     clearFiltersBtn?.addEventListener('click', clearFilters);
     emptyReset?.addEventListener('click', clearFilters);
@@ -408,15 +395,13 @@ export async function initDashboardPage() {
 
     pagePrevBtn?.addEventListener('click', () => {
         if (state.page > 1) {
-            state.page--;
-            renderTable();
+            goToPage(state.page - 1);
         }
     });
 
     pageNextBtn?.addEventListener('click', () => {
         if (state.page < state.lastPage) {
-            state.page++;
-            renderTable();
+            goToPage(state.page + 1);
         }
     });
 
@@ -522,6 +507,7 @@ export async function initDashboardPage() {
 
         const canCreate = user.role === 'customer' || user.role === 'admin';
         newTicketBtn?.classList.toggle('hidden', !canCreate);
+        assigneeSelect?.classList.toggle('hidden', user.role === 'customer');
 
         await loadTickets(false);
 

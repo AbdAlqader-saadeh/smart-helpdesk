@@ -356,7 +356,7 @@ class TicketSentimentTest extends TestCase
         Sanctum::actingAs($agent);
         $this->getJson('/api/tickets')
             ->assertOk()
-            ->assertJsonPath('data.0.sentiment', 'angry')
+            ->assertJsonPath('data.1.sentiment', 'angry') // newest first: the ticket created above is data.0
             ->assertJsonMissingPath('data.0.priority_set_by_agent');
 
         $this->getJson("/api/tickets/{$ticket->id}")
