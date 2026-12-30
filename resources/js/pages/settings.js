@@ -2,6 +2,7 @@ import { ApiError, apiRequest, fetchCurrentUser } from '../lib/api';
 import { auditItem } from '../lib/audit';
 import { clear, el } from '../lib/dom';
 import { t, translateRole } from '../lib/i18n';
+import { initIntegrations } from './integrations';
 import { renderSidebarUser } from '../lib/sidebar';
 import { showToast } from '../lib/toast';
 
@@ -162,5 +163,6 @@ export async function initSettingsPage() {
     };
     more?.addEventListener('click', () => loadAudit().catch(fail));
 
+    initIntegrations();
     await Promise.all([load(), loadMembers(), loadInvites(), loadAudit()]).catch(fail);
 }

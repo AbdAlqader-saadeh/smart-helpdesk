@@ -38,6 +38,8 @@
                     <ul id="teams-list" class="space-y-3"></ul>
                 </section>
 
+                @include('partials.settings-integrations')
+
                 <section class="saas-surface p-5 space-y-4" aria-label="{{ __('ui.audit_heading') }}">
                     <h2 class="text-sm font-semibold">{{ __('ui.audit_heading') }}</h2>
                     <ul id="audit-list" class="space-y-3 text-xs"></ul>

@@ -60,6 +60,10 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **Two-factor login:** `POST /api/two-factor`, `POST /api/two-factor/confirm`, `DELETE /api/two-factor`; login then also takes `code` (authenticator or recovery code).
 - **AI agent:** `POST /api/tickets/{ticket}/agent` (staff) lets Gemini search the knowledge base and similar tickets, then propose a reply, note, priority, status or team. Nothing changes until `POST .../agent/actions/{id}/approve` (or `/reject`). Set `GEMINI_AGENT_BASE_URL` to override the `v1beta` endpoint.
 - **Assistant chat:** `POST /api/assistant/stream` answers as server-sent events and keeps a per-user conversation (`GET /api/assistant/conversation`). The model names its sources on the first line, which is checked before any text is sent.
+- **Webhooks and Slack:** `GET/POST/DELETE /api/webhooks` (admin). Events `ticket.created`, `ticket.updated`, `ticket.replied`, signed with `X-Relay-Signature` (HMAC-SHA256 of `timestamp.body`). Public HTTPS addresses only; `WEBHOOKS_ALLOW_PRIVATE=true` for local testing.
+- **Channels:** `PUT /api/channels/{email|telegram|whatsapp|widget}` (admin) returns a secret address, shown once. Providers post to `/api/inbound/{token}`; staff replies go back the same way (run the queue worker). Email accepts `{from, from_name, subject, text, message_id}` or Postmark's inbound JSON.
+- **Widget:** `<script src=".../widget.js?key=..." async></script>` adds a help box (knowledge-base answers and a contact form) to any site.
+- **Live updates:** set `BROADCAST_CONNECTION=reverb` and the `REVERB_*` values, then run `php artisan reverb:start`.
 - **Pages:** `/settings` (members, invitations, teams, audit log), `/security` (two-factor).
 
 ## Tech Stack
@@ -518,7 +522,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **129 passed (952 assertions)**.
+Latest verified result: **138 passed (1020 assertions)**.
 
 ## Security Notes
 
