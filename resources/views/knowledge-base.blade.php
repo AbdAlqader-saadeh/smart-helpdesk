@@ -25,6 +25,7 @@
                 <h1 class="text-sm font-semibold tracking-tight truncate">{{ __('ui.kb_heading') }}</h1>
             </div>
 
+            <a id="kb-help-link" class="hidden btn btn-ghost btn-sm ms-auto" target="_blank" rel="noopener">{{ __('ui.help_view_public') }}</a>
             <button type="button" id="kb-new-btn" class="hidden btn btn-primary btn-sm">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 5v14M5 12h14"/>

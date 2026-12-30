@@ -56,4 +56,6 @@ return [
     'too_many_tags' => 'This ticket already has the maximum number of tags.',
     'merge_already_merged' => 'One of these tickets has already been merged.',
     'ticket_merged' => 'This ticket was merged. Reply on the ticket it was merged into.',
+    'article_draft_unresolved' => 'Only resolved or closed tickets can become an article.',
+    'article_draft_failed' => 'The AI could not draft an article right now. Please try again shortly.',
 ];

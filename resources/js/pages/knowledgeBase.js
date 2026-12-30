@@ -235,6 +235,11 @@ export async function initKnowledgeBasePage() {
         }
 
         newBtn?.classList.remove('hidden');
+        const helpLink = document.getElementById('kb-help-link');
+        if (helpLink && user.organization?.slug) {
+            helpLink.href = `/help/${user.organization.slug}`;
+            helpLink.classList.remove('hidden');
+        }
         content?.classList.remove('hidden');
         await loadArticles();
     } catch {

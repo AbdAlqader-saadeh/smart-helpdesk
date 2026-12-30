@@ -266,6 +266,8 @@
                 <p data-create-error="category" class="hidden text-xs text-error"></p>
             </div>
 
+            <div id="custom-create-fields" class="space-y-4"></div>
+
             <div id="admin-create-fields" class="hidden grid grid-cols-2 gap-3 pt-1">
                 <div class="space-y-1.5">
                     <label for="create-status" class="block text-xs font-medium text-base-content/80">{{ __('ui.field_status') }}</label>

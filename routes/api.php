@@ -27,6 +27,8 @@ use App\Http\Controllers\WidgetController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+require __DIR__.'/features.php';
+
 // Called by mail providers, Telegram and WhatsApp; authenticated by the secret URL.
 Route::middleware('throttle:inbound')->group(function (): void {
     Route::get('/inbound/{token}', [InboundController::class, 'verify']);

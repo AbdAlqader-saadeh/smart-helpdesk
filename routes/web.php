@@ -1,10 +1,17 @@
 <?php
 
+use App\Http\Controllers\HelpCenterController;
 use App\Http\Controllers\SsoController;
 use App\Http\Controllers\WidgetController;
 use App\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// Public help center.
+Route::middleware('throttle:help')->group(function (): void {
+    Route::get('/help/{organization}', [HelpCenterController::class, 'index']);
+    Route::get('/help/{organization}/{article}', [HelpCenterController::class, 'show']);
+});
 
 Route::middleware('throttle:web')->group(function (): void {
     Route::view('/', 'welcome')->name('home');

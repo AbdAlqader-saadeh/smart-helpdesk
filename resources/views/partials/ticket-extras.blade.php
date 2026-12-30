@@ -1,3 +1,13 @@
+<section id="custom-fields-section" class="hidden saas-surface p-5 space-y-3" aria-label="{{ __('ui.custom_fields_heading') }}">
+    <h2 class="text-sm font-semibold">{{ __('ui.custom_fields_heading') }}</h2>
+    <form id="custom-fields-form" novalidate class="space-y-3">
+        <div id="custom-fields-inputs" class="space-y-3"></div>
+        <button type="submit" class="btn btn-primary btn-xs">{{ __('ui.custom_fields_save') }}</button>
+    </form>
+</section>
+
+<button type="button" id="article-draft-btn" class="hidden btn btn-ghost btn-sm w-full border saas-border">{{ __('ui.article_draft_btn') }}</button>
+
 <section id="assignment-section" class="hidden saas-surface p-5 space-y-3" aria-label="{{ __('ui.assignment_heading') }}">
     <h2 class="text-xs font-medium uppercase tracking-wider text-base-content/55">{{ __('ui.assignment_heading') }}</h2>
     <label class="block space-y-1">

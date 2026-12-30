@@ -4,6 +4,7 @@ import { translateCategory } from '../lib/category';
 import { clear, el, formatRelativeTime } from '../lib/dom';
 import { t, translatePriority, translateStatus } from '../lib/i18n';
 import { listenForActivity, showActivityNotice } from '../lib/realtime';
+import { readCreateFields, renderCreateFields } from './ticketFields';
 import { renderSidebarUser } from '../lib/sidebar';
 import { showToast } from '../lib/toast';
 
@@ -439,6 +440,7 @@ export async function initDashboardPage() {
         const isAdmin = state.user?.role === 'admin';
         adminCreateFields?.classList.toggle('hidden', !isAdmin);
         createModal?.showModal();
+        renderCreateFields().catch(() => {});
         document.getElementById('create-title')?.focus();
     };
 
@@ -468,6 +470,11 @@ export async function initDashboardPage() {
         if (isAdmin) {
             payload.status = document.getElementById('create-status')?.value || 'open';
             payload.priority = document.getElementById('create-priority')?.value || 'medium';
+        }
+
+        const customValues = readCreateFields();
+        if (customValues) {
+            payload.custom_fields = customValues;
         }
 
         submitCreateBtn.disabled = true;

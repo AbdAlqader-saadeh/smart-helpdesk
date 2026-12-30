@@ -66,7 +66,8 @@ class AuthController extends Controller
 
         $user = User::where('email', $validated['email'])->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        // A deactivated account gets the same answer as a wrong password.
+        if (! $user || ! Hash::check($validated['password'], $user->password) || $user->deactivated_at) {
             throw ValidationException::withMessages([
                 'email' => [__('messages.invalid_credentials')],
             ]);
