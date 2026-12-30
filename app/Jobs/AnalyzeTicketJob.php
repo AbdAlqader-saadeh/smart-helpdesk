@@ -73,16 +73,18 @@ class AnalyzeTicketJob implements ShouldQueue
 
         $this->ticket->forceFill($attributes)->save();
 
-        if ($this->ticket->organization->auto_reply_enabled) {
-            AutoReplyJob::dispatch($this->ticket->id)->afterCommit();
-        }
-
         if (in_array($finalPriority, ['high', 'urgent'], true)) {
             SendHighPriorityTicketNotificationJob::dispatch($this->ticket)->afterCommit();
         }
 
         // After triage, so rules can read the category and sentiment.
         AutomationEngine::queue($this->ticket, 'ticket_created');
+
+        // Queued after the rules, so a rule that makes the ticket urgent or closes it
+        // is applied before the automatic answer is considered.
+        if ($this->ticket->organization->auto_reply_enabled) {
+            AutoReplyJob::dispatch($this->ticket->id)->afterCommit();
+        }
     }
 
     /**

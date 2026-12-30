@@ -90,6 +90,22 @@ class AiAutomationTest extends TestCase
         return Ticket::findOrFail($id);
     }
 
+    public function test_a_rule_that_makes_the_ticket_urgent_blocks_the_automatic_answer(): void
+    {
+        $this->enable('auto_reply_enabled');
+        $admin = $this->member(User::ROLE_ADMIN);
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/automation-rules', [
+            'name' => 'Urgent', 'trigger' => 'ticket_created', 'conditions' => [],
+            'actions' => [['type' => 'set_priority', 'value' => 'urgent']],
+        ])->assertCreated();
+
+        $ticket = $this->openTicket()->fresh();
+
+        $this->assertSame('urgent', $ticket->priority);
+        $this->assertNull($ticket->auto_replied_at);
+    }
+
     public function test_settings_are_off_by_default_and_only_admins_change_them(): void
     {
         foreach ([User::ROLE_CUSTOMER, User::ROLE_AGENT] as $role) {

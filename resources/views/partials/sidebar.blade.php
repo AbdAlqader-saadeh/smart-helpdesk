@@ -3,7 +3,7 @@
 <aside
     id="app-sidebar"
     aria-label="{{ __('ui.workspace') }}"
-    class="fixed inset-y-0 start-0 z-40 w-64 bg-base-100 border-e saas-border flex flex-col ltr:-translate-x-full rtl:translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out"
+    class="fixed inset-y-0 start-0 z-40 w-64 bg-base-100 border-e saas-border flex flex-col max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full transition-transform duration-200 ease-out"
 >
     <div class="h-14 px-4 flex items-center justify-between border-b saas-border shrink-0">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 font-semibold tracking-tight text-sm">

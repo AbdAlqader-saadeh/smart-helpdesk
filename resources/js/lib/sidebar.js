@@ -14,12 +14,12 @@ export function initSidebar() {
     }
 
     const isClosed = () =>
-        sidebar.classList.contains('ltr:-translate-x-full') ||
-        sidebar.classList.contains('rtl:translate-x-full');
+        sidebar.classList.contains('max-lg:ltr:-translate-x-full') ||
+        sidebar.classList.contains('max-lg:rtl:translate-x-full');
 
     const setOpen = (isOpen) => {
-        sidebar.classList.toggle('ltr:-translate-x-full', !isOpen);
-        sidebar.classList.toggle('rtl:translate-x-full', !isOpen);
+        sidebar.classList.toggle('max-lg:ltr:-translate-x-full', !isOpen);
+        sidebar.classList.toggle('max-lg:rtl:translate-x-full', !isOpen);
         sidebar.classList.toggle('translate-x-0', isOpen);
         if (backdrop) {
             backdrop.classList.toggle('hidden', !isOpen);
