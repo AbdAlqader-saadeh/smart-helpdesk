@@ -56,7 +56,7 @@ export function initIntegrations() {
                 el('button', {
                     type: 'button',
                     className: 'btn btn-ghost btn-xs text-error',
-                    text: t('delete_file'),
+                    text: t('delete_team'),
                     onClick: () => apiRequest(`/api/webhooks/${hook.id}`, { method: 'DELETE' }).then(loadWebhooks).catch(fail),
                 }),
             ]));
@@ -102,7 +102,7 @@ export function initIntegrations() {
                 el('button', {
                     type: 'button',
                     className: 'btn btn-ghost btn-xs text-error',
-                    text: t('delete_file'),
+                    text: t('delete_team'),
                     onClick: () => apiRequest(`/api/custom-roles/${role.id}`, { method: 'DELETE' }).then(loadRoles).catch(fail),
                 }),
             ]));
