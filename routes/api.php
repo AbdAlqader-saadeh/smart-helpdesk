@@ -13,6 +13,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\KnowledgeArticleController;
 use App\Http\Controllers\McpTokenController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\SsoController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketAgentController;
 use App\Http\Controllers\TicketAttachmentController;
@@ -119,6 +120,10 @@ Route::middleware(['throttle:api', 'mcp.reject'])->group(function (): void {
         Route::post('/custom-roles', [CustomRoleController::class, 'store']);
         Route::delete('/custom-roles/{role}', [CustomRoleController::class, 'destroy']);
         Route::put('/users/{user}/custom-role', [CustomRoleController::class, 'assign']);
+
+        Route::get('/sso', [SsoController::class, 'show']);
+        Route::put('/sso', [SsoController::class, 'update']);
+        Route::delete('/sso', [SsoController::class, 'destroy']);
 
         Route::get('/ai-usage', [AiUsageController::class, 'index']);
         Route::post('/mcp-tokens', [McpTokenController::class, 'store'])->middleware('throttle:register');

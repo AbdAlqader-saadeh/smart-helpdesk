@@ -14,6 +14,7 @@ import { initTicketExtras } from './pages/ticketExtras';
 import { initWidgetPage } from './pages/widget';
 import { initVoiceInput } from './lib/voice';
 import { initAnalyticsPage } from './pages/analytics';
+import { initSsoPage } from './pages/sso';
 
 document.addEventListener('DOMContentLoaded', () => {
     initLocaleSwitcher();
@@ -30,6 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (page === 'ticket-detail') {
         initTicketDetailPage();
         initTicketExtras();
+    } else if (page === 'sso') {
+        initSsoPage();
     } else if (page === 'analytics') {
         initAnalyticsPage();
     } else if (page === 'widget') {

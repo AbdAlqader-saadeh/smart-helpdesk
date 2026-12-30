@@ -138,5 +138,29 @@ export function initIntegrations() {
         }
     });
 
-    return Promise.all([loadChannels(), loadWebhooks(), loadUsage(), loadRoles()]).catch(fail);
+    const ssoForm = document.getElementById('sso-settings-form');
+    const showSso = (response) => {
+        document.getElementById('sso-urls').textContent = `Redirect URI: ${response.redirect_uri}\nLogin: ${response.login_url}`;
+        ssoForm.elements.issuer.value = response.data?.issuer ?? '';
+        ssoForm.elements.client_id.value = response.data?.client_id ?? '';
+        ssoForm.elements.client_secret.value = '';
+    };
+    const loadSso = async () => showSso(await apiRequest('/api/sso'));
+
+    ssoForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        try {
+            showSso(await apiRequest('/api/sso', { method: 'PUT', body: Object.fromEntries(new FormData(ssoForm)) }));
+            showToast(t('sso_saved'), 'success');
+        } catch (error) {
+            fail(error);
+        }
+    });
+    document.getElementById('sso-remove')?.addEventListener('click', () => {
+        if (window.confirm(t('disconnect_confirm'))) {
+            apiRequest('/api/sso', { method: 'DELETE' }).then(loadSso).catch(fail);
+        }
+    });
+
+    return Promise.all([loadChannels(), loadWebhooks(), loadUsage(), loadRoles(), loadSso()]).catch(fail);
 }

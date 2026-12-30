@@ -142,6 +142,8 @@
                 <p data-field-error="code" class="hidden text-xs text-error"></p>
             </div>
 
+            <a href="{{ url('/sso') }}" class="block text-xs link text-base-content/60">{{ __('ui.sso_heading') }}</a>
+
             <a id="forgot-link" href="{{ route('password.request') }}" class="block text-xs link text-base-content/60">{{ __('ui.forgot_password') }}</a>
 
             <div id="field-password-confirm-group" class="hidden space-y-1.5">

@@ -17,6 +17,7 @@ return [
     'unsupported_audio' => 'هذا الملف ليس تسجيلًا صوتيًا مدعومًا.',
     'transcription_failed' => 'تعذر تحويل التسجيل إلى نص. حاول مجددًا أو اكتب رسالتك.',
     'custom_role_agents_only' => 'الأدوار المخصصة للموظفين فقط.',
+    'sso_bad_issuer' => 'هذا العنوان ليس مزوّد OpenID Connect صالحًا.',
     'too_many_attachments' => 'وصلت هذه التذكرة إلى الحد الأقصى من المرفقات.',
     'invalid_credentials' => 'بيانات الدخول غير صحيحة.',
     'payload_too_large' => 'حجم الطلب أكبر من الحد المسموح.',

@@ -40,6 +40,21 @@
 
                 @include('partials.settings-integrations')
 
+                <section class="saas-surface p-5 space-y-3" aria-label="SSO">
+                    <h2 class="text-sm font-semibold">{{ __('ui.sso_heading') }}</h2>
+                    <p class="text-xs text-base-content/60">{{ __('ui.sso_hint') }}</p>
+                    <p id="sso-urls" dir="ltr" class="text-xs break-all select-all whitespace-pre-wrap"></p>
+                    <form id="sso-settings-form" class="space-y-2">
+                        <input name="issuer" type="url" required dir="ltr" placeholder="https://accounts.google.com" aria-label="Issuer" class="input input-bordered input-sm w-full bg-base-100">
+                        <input name="client_id" required dir="ltr" autocomplete="off" placeholder="Client ID" aria-label="Client ID" class="input input-bordered input-sm w-full bg-base-100">
+                        <input name="client_secret" type="password" required dir="ltr" autocomplete="off" placeholder="Client secret" aria-label="Client secret" class="input input-bordered input-sm w-full bg-base-100">
+                        <div class="flex gap-2 justify-end">
+                            <button type="button" id="sso-remove" class="btn btn-ghost btn-xs text-error">{{ __('ui.disconnect') }}</button>
+                            <button type="submit" class="btn btn-primary btn-xs">{{ __('ui.connect') }}</button>
+                        </div>
+                    </form>
+                </section>
+
                 <section class="saas-surface p-5 space-y-3" aria-label="{{ __('ui.roles_heading') }}">
                     <h2 class="text-sm font-semibold">{{ __('ui.roles_heading') }}</h2>
                     <p class="text-xs text-base-content/60">{{ __('ui.roles_hint') }}</p>
