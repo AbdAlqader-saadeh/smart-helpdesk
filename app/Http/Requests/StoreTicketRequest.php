@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Ticket;
+use App\Support\TicketFields;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,6 +46,12 @@ class StoreTicketRequest extends FormRequest
             $rules['suggested_reply'] = ['missing'];
         }
 
-        return $rules;
+        return $rules + TicketFields::rules($this->user(), true);
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return TicketFields::attributes($this->user());
     }
 }

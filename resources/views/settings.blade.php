@@ -40,6 +40,8 @@
 
                 @include('partials.settings-integrations')
 
+                @include('partials.settings-fields-scim')
+
                 <section class="saas-surface p-5 space-y-3" aria-label="SSO">
                     <h2 class="text-sm font-semibold">{{ __('ui.sso_heading') }}</h2>
                     <p class="text-xs text-base-content/60">{{ __('ui.sso_hint') }}</p>

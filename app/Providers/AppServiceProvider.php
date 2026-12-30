@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -64,6 +65,13 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(60)->by('key|'.$request->route('key')),
             ];
         });
+
+        RateLimiter::for('help', static fn (Request $request): Limit => Limit::perMinute(30)->by($request->ip()));
+
+        RateLimiter::for('scim', static fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip()));
+
+        // A deactivated account's tokens stop working, however they were issued.
+        Sanctum::authenticateAccessTokensUsing(static fn ($token, bool $isValid): bool => $isValid && ! $token->tokenable?->deactivated_at);
 
         Http::globalMiddleware(GeminiRetry::middleware());
 

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Laravel\Sanctum\HasApiTokens;
@@ -69,6 +70,7 @@ class User extends Authenticatable
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
+            'deactivated_at' => 'datetime',
         ];
     }
 
@@ -95,7 +97,8 @@ class User extends Authenticatable
     public function scopeStaffOf($query, int $organizationId): void
     {
         $query->where('organization_id', $organizationId)
-            ->whereIn('role', [self::ROLE_AGENT, self::ROLE_ADMIN]);
+            ->whereIn('role', [self::ROLE_AGENT, self::ROLE_ADMIN])
+            ->whereNull('deactivated_at');
     }
 
     /**
@@ -105,7 +108,17 @@ class User extends Authenticatable
     {
         return Rule::exists('users', 'id')
             ->where('organization_id', $organizationId)
-            ->whereIn('role', [self::ROLE_AGENT, self::ROLE_ADMIN]);
+            ->whereIn('role', [self::ROLE_AGENT, self::ROLE_ADMIN])
+            ->whereNull('deactivated_at');
+    }
+
+    /** Block sign-in, revoke every token and take the person off staff work. */
+    public function deactivate(): void
+    {
+        $this->forceFill(['deactivated_at' => now(), 'remember_token' => null])->save();
+        $this->tokens()->delete();
+        Ticket::where('assignee_id', $this->id)->update(['assignee_id' => null]);
+        DB::table('team_user')->where('user_id', $this->id)->delete();
     }
 
     public function isCustomer(): bool

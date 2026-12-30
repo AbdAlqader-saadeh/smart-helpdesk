@@ -107,8 +107,8 @@ class SsoController extends Controller
         $user = User::where('organization_id', $connection->organization_id)->where('email', Str::lower($email))->first();
 
         // Whoever set up two-step verification keeps it: the company admin controls the provider.
-        if (! $user || $user->hasTwoFactor()) {
-            return redirect('/sso?failed='.($user ? '2fa' : '1'));
+        if (! $user || $user->deactivated_at || $user->hasTwoFactor()) {
+            return redirect('/sso?failed='.($user?->hasTwoFactor() && ! $user->deactivated_at ? '2fa' : '1'));
         }
 
         $minutes = (int) config('sanctum.expiration', 1440);

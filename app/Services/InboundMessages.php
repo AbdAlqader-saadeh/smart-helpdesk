@@ -112,7 +112,7 @@ class InboundMessages
 
         if ($user) {
             // A sender address can be forged, so it never acts as staff or crosses companies.
-            if (! $user->isCustomer() || $user->organization_id !== $channel->organization_id) {
+            if (! $user->isCustomer() || $user->organization_id !== $channel->organization_id || $user->deactivated_at) {
                 return null;
             }
         } else {

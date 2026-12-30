@@ -13,6 +13,7 @@ use App\Models\Ticket;
 use App\Services\AiTicketService;
 use App\Services\SimilarTickets;
 use App\Support\AiMeter;
+use App\Support\TicketFields;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -122,6 +123,7 @@ class TicketController extends Controller
             'priority' => $validated['priority'] ?? 'medium',
             'priority_set_by_agent' => array_key_exists('priority', $validated),
         ])->save();
+        TicketFields::save($ticket, $validated['custom_fields'] ?? []);
 
         AnalyzeTicketJob::dispatch($ticket)->afterCommit();
         GenerateTicketEmbeddingJob::dispatch($ticket)->afterCommit();

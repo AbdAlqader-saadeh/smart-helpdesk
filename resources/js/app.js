@@ -12,6 +12,8 @@ import { initSettingsPage } from './pages/settings';
 import { initTicketDetailPage } from './pages/ticketDetail';
 import { initTicketExtras } from './pages/ticketExtras';
 import { initWidgetPage } from './pages/widget';
+import { initSettingsFields } from './pages/settingsFields';
+import { initTicketFields } from './pages/ticketFields';
 import { initVoiceInput } from './lib/voice';
 import { initAnalyticsPage } from './pages/analytics';
 import { initSsoPage } from './pages/sso';
@@ -31,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (page === 'ticket-detail') {
         initTicketDetailPage();
         initTicketExtras();
+        initTicketFields();
     } else if (page === 'sso') {
         initSsoPage();
     } else if (page === 'analytics') {
@@ -43,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initSecurityPage();
     } else if (page === 'settings') {
         initSettingsPage();
+        initSettingsFields();
     } else if (page === 'assistant') {
         initAssistantPage();
     } else if (page === 'knowledge-base') {

@@ -58,6 +58,7 @@ class SendHighPriorityTicketNotificationJob implements ShouldQueue
         $recipients = User::query()
             ->where('organization_id', $this->ticket->organization_id)
             ->whereIn('role', [User::ROLE_AGENT, User::ROLE_ADMIN])
+            ->whereNull('deactivated_at')
             ->get();
 
         // A retried job keeps its uuid, so a Telegram failure does not send the email again.

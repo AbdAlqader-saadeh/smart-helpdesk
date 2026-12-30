@@ -54,4 +54,6 @@ return [
     'telegram_category' => 'التصنيف: :category',
     'telegram_status' => 'الحالة: :status',
     'telegram_action' => 'الإجراء: افتح لوحة التحكم لمراجعة تفاصيل التذكرة.',
+    'article_draft_unresolved' => 'يمكن تحويل التذاكر المحلولة أو المغلقة فقط إلى مقال.',
+    'article_draft_failed' => 'تعذر على الذكاء الاصطناعي صياغة المقال حالياً. حاول بعد قليل.',
 ];

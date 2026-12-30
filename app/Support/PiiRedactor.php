@@ -8,9 +8,9 @@ namespace App\Support;
  */
 class PiiRedactor
 {
-    public static function redact(string $text): string
+    public static function redact(string $text, bool $force = false): string
     {
-        if (! config('security.redact_pii', true)) {
+        if (! $force && ! config('security.redact_pii', true)) {
             return $text;
         }
 

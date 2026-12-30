@@ -53,4 +53,6 @@ return [
     'telegram_category' => 'Category: :category',
     'telegram_status' => 'Status: :status',
     'telegram_action' => 'Action: Open the helpdesk dashboard to review details.',
+    'article_draft_unresolved' => 'Only resolved or closed tickets can become an article.',
+    'article_draft_failed' => 'The AI could not draft an article right now. Please try again shortly.',
 ];
