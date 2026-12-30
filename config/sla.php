@@ -1,6 +1,7 @@
 <?php
 
-// Targets in calendar minutes per priority (business hours are not modelled yet).
+// Targets in minutes per priority. Counted 24/7, or only during an organization's
+// business hours once an admin configures them (BusinessCalendar).
 return [
     'targets' => [
         'urgent' => ['response' => 60, 'resolution' => 8 * 60],

@@ -3,7 +3,8 @@
 namespace App\Observers;
 
 use App\Models\Ticket;
-use Carbon\CarbonImmutable;
+use App\Models\User;
+use App\Services\BusinessCalendar;
 
 /**
  * Keeps SLA deadlines in step with the ticket, wherever it is changed from
@@ -14,6 +15,7 @@ class TicketSlaObserver
     public function creating(Ticket $ticket): void
     {
         $this->setDeadlines($ticket, now());
+        $ticket->closed_at = $ticket->status === 'closed' ? now() : null;
     }
 
     public function updating(Ticket $ticket): void
@@ -26,15 +28,19 @@ class TicketSlaObserver
         if ($ticket->isDirty('status')) {
             $done = in_array($ticket->status, ['resolved', 'closed'], true);
             $ticket->resolved_at = $done ? ($ticket->resolved_at ?? now()) : null;
+            // Data retention counts from here.
+            $ticket->closed_at = $ticket->status === 'closed' ? now() : null;
         }
     }
 
     private function setDeadlines(Ticket $ticket, \DateTimeInterface $from): void
     {
         $targets = config('sla.targets.'.($ticket->priority ?: 'medium'));
-        $start = CarbonImmutable::instance($from);
+        // On "creating" the organization may not be filled in yet.
+        $organizationId = $ticket->organization_id ?? User::whereKey($ticket->user_id)->value('organization_id');
+        $calendar = app(BusinessCalendar::class);
 
-        $ticket->first_response_due_at = $start->addMinutes($targets['response']);
-        $ticket->resolution_due_at = $start->addMinutes($targets['resolution']);
+        $ticket->first_response_due_at = $calendar->addMinutes($organizationId, $from, $targets['response']);
+        $ticket->resolution_due_at = $calendar->addMinutes($organizationId, $from, $targets['resolution']);
     }
 }

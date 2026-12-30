@@ -42,6 +42,7 @@
 
                 @include('partials.settings-fields-scim')
                 @include('partials.settings-ai-automation')
+                @include('partials.settings-automation')
 
                 <section class="saas-surface p-5 space-y-3" aria-label="SSO">
                     <h2 class="text-sm font-semibold">{{ __('ui.sso_heading') }}</h2>

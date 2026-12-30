@@ -58,4 +58,8 @@ return [
     'ticket_merged' => 'This ticket was merged. Reply on the ticket it was merged into.',
     'article_draft_unresolved' => 'Only resolved or closed tickets can become an article.',
     'article_draft_failed' => 'The AI could not draft an article right now. Please try again shortly.',
+    'automation_invalid_condition' => 'This condition is not valid for that field.',
+    'automation_invalid_action' => 'This value is not valid for the action.',
+    'automation_too_many' => 'You have reached the maximum number of rules.',
+    'business_hours_order' => 'Closing time must be after opening time.',
 ];

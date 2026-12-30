@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Ticket;
+use App\Models\TicketReply;
+use App\Observers\AutomationObserver;
 use App\Support\AiMeter;
 use App\Support\GeminiRetry;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -30,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Ticket::observe(AutomationObserver::class);
+        TicketReply::observe(AutomationObserver::class);
+
         Password::defaults(static function (): Password {
             return Password::min(8);
         });

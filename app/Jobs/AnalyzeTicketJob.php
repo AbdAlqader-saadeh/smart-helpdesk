@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Ticket;
 use App\Services\AiTicketService;
+use App\Services\AutomationEngine;
 use App\Support\AiMeter;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -79,6 +80,9 @@ class AnalyzeTicketJob implements ShouldQueue
         if (in_array($finalPriority, ['high', 'urgent'], true)) {
             SendHighPriorityTicketNotificationJob::dispatch($this->ticket)->afterCommit();
         }
+
+        // After triage, so rules can read the category and sentiment.
+        AutomationEngine::queue($this->ticket, 'ticket_created');
     }
 
     /**
@@ -90,5 +94,8 @@ class AnalyzeTicketJob implements ShouldQueue
             'ticket_id' => $this->ticket->id,
             'exception' => $exception?->getMessage(),
         ]);
+
+        // Rules on other fields still apply when the AI is unavailable.
+        AutomationEngine::queue($this->ticket, 'ticket_created');
     }
 }
