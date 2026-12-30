@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\KnowledgeArticle;
 use App\Models\KnowledgeArticleChunk;
 use App\Services\AiTicketService;
+use App\Support\AiMeter;
 use App\Services\KnowledgeBaseService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -49,7 +50,7 @@ class EmbedKnowledgeArticleJob implements ShouldQueue
         $prepared = [];
 
         foreach ($chunks as $index => $content) {
-            $vector = $aiTicketService->embedDocument($this->article->title, $content);
+            $vector = AiMeter::for('knowledge', (int) $this->article->organization_id, fn () => $aiTicketService->embedDocument($this->article->title, $content));
             $prepared[] = [
                 'chunk_index' => $index,
                 'content' => $content,

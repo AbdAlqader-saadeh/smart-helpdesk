@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Channel;
 use App\Services\InboundMessages;
 use App\Services\KnowledgeBaseService;
+use App\Support\AiMeter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -27,7 +28,7 @@ class WidgetController extends Controller
         $question = $request->validate(['question' => ['required', 'string', 'min:3', 'max:1000']])['question'];
 
         try {
-            $result = $knowledgeBase->answerQuestion($question, (int) $channel->organization_id, app()->getLocale());
+            $result = AiMeter::for('widget', (int) $channel->organization_id, fn () => $knowledgeBase->answerQuestion($question, (int) $channel->organization_id, app()->getLocale()));
         } catch (RuntimeException $exception) {
             report($exception);
 

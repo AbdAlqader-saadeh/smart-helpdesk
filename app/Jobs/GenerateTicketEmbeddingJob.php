@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Ticket;
 use App\Services\AiTicketService;
+use App\Support\AiMeter;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -41,10 +42,10 @@ class GenerateTicketEmbeddingJob implements ShouldQueue
      */
     public function handle(AiTicketService $aiTicketService): void
     {
-        $embedding = $aiTicketService->embed(
+        $embedding = AiMeter::for('similar', (int) $this->ticket->organization_id, fn () => $aiTicketService->embed(
             $this->ticket->title,
             $this->ticket->description,
-        );
+        ));
 
         $this->ticket->forceFill([
             'embedding' => $embedding,

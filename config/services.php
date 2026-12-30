@@ -45,6 +45,9 @@ return [
         'rag_top_k' => (int) env('RAG_TOP_K', 4),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1'),
         'timeout' => (int) env('GEMINI_TIMEOUT', 30),
+        // USD per million tokens, from Google's pricing page. Empty hides the cost.
+        'price_input_per_million' => env('GEMINI_PRICE_INPUT'),
+        'price_output_per_million' => env('GEMINI_PRICE_OUTPUT'),
         // Google documents function calling on v1beta.
         'agent_base_url' => env('GEMINI_AGENT_BASE_URL', env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta')),
     ],

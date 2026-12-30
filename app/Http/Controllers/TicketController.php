@@ -12,6 +12,7 @@ use App\Jobs\GenerateTicketEmbeddingJob;
 use App\Models\Ticket;
 use App\Services\SimilarTickets;
 use App\Services\AiTicketService;
+use App\Support\AiMeter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -239,7 +240,7 @@ class TicketController extends Controller
         ])->all();
 
         try {
-            $summary = $aiTicketService->summarize($ticket->title, $ticket->description, $replyPayload, $locale);
+            $summary = AiMeter::for('summary', (int) $ticket->organization_id, fn () => $aiTicketService->summarize($ticket->title, $ticket->description, $replyPayload, $locale));
         } catch (RuntimeException $exception) {
             Log::error('Ticket summarization failed.', [
                 'ticket_id' => $ticket->id,

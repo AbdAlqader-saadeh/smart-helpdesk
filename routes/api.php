@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiUsageController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AssistantConversationController;
 use App\Http\Controllers\AuditLogController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\ChannelController;
 use App\Http\Controllers\InboundController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\KnowledgeArticleController;
+use App\Http\Controllers\McpTokenController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketAgentController;
@@ -33,7 +35,7 @@ Route::middleware('throttle:widget')->group(function (): void {
     Route::post('/widget/{key}/messages', [WidgetController::class, 'message']);
 });
 
-Route::middleware('throttle:api')->group(function (): void {
+Route::middleware(['throttle:api', 'mcp.reject'])->group(function (): void {
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:register');
 
@@ -104,6 +106,10 @@ Route::middleware('throttle:api')->group(function (): void {
         Route::get('/channels', [ChannelController::class, 'index']);
         Route::put('/channels/{type}', [ChannelController::class, 'update']);
         Route::delete('/channels/{type}', [ChannelController::class, 'destroy']);
+
+        Route::get('/ai-usage', [AiUsageController::class, 'index']);
+        Route::post('/mcp-tokens', [McpTokenController::class, 'store'])->middleware('throttle:register');
+        Route::delete('/mcp-tokens', [McpTokenController::class, 'destroy']);
 
         Route::get('/users', [UserController::class, 'index']);
         Route::patch('/users/{user}', [UserController::class, 'update'])->whereNumber('user');

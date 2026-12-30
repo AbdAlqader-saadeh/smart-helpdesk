@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\AiMeter;
 use Generator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -33,10 +34,10 @@ class StreamingAssistant
 
         // "And on mobile?" only makes sense together with the question before it.
         $previous = collect($history)->where('role', 'user')->last()['content'] ?? '';
-        $chunks = $this->knowledgeBase->retrieveRelevantChunks(
+        $chunks = AiMeter::for('assistant', $organizationId, fn (): array => $this->knowledgeBase->retrieveRelevantChunks(
             Str::limit(trim($previous."\n".$question), AiTicketService::MAX_QUESTION_CHARS, ''),
             $organizationId,
-        );
+        ));
 
         if ($chunks === []) {
             return $this->notFound($locale);
@@ -55,7 +56,7 @@ class StreamingAssistant
         $answer = '';
         $citations = null; // Unknown until the first line is complete.
 
-        foreach ($this->deltas($question, $chunks, $history, $locale) as $delta) {
+        foreach ($this->deltas($question, $chunks, $history, $locale, $organizationId) as $delta) {
             if ($citations === null) {
                 $buffer .= $delta;
                 if (! str_contains($buffer, "\n")) {
@@ -99,7 +100,7 @@ class StreamingAssistant
     }
 
     /** @return Generator<int, string> text pieces from the model's event stream */
-    private function deltas(string $question, array $chunks, array $history, string $locale): Generator
+    private function deltas(string $question, array $chunks, array $history, string $locale, int $organizationId): Generator
     {
         $key = config('services.gemini.key');
         if (! is_string($key) || $key === '') {
@@ -146,6 +147,8 @@ class StreamingAssistant
                 yield (string) ($event['delta']['text'] ?? '');
             }
             if ($type === 'interaction.completed') {
+                AiMeter::record('assistant', $organizationId, (string) config('services.gemini.model'), $event['interaction']['usage'] ?? null);
+
                 return;
             }
         }

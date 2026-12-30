@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Ticket;
 use App\Services\AiTicketService;
+use App\Support\AiMeter;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -41,10 +42,10 @@ class AnalyzeTicketJob implements ShouldQueue
      */
     public function handle(AiTicketService $aiTicketService): void
     {
-        $result = $aiTicketService->analyze(
+        $result = AiMeter::for('triage', (int) $this->ticket->organization_id, fn () => $aiTicketService->analyze(
             $this->ticket->title,
             $this->ticket->description,
-        );
+        ));
 
         $this->ticket->refresh();
 

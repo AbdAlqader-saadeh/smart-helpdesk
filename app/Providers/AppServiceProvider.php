@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use App\Support\AiMeter;
+use Illuminate\Http\Client\Events\ResponseReceived;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -58,6 +61,21 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(8)->by('ip|'.$request->ip()),
                 Limit::perMinute(60)->by('key|'.$request->route('key')),
             ];
+        });
+
+        // Every Gemini response is counted. Streamed ones are counted by their reader.
+        Event::listen(static function (ResponseReceived $event): void {
+            $url = $event->request->url();
+            $isGemini = Str::startsWith($url, array_map(
+                static fn (string $key): string => rtrim((string) config("services.gemini.{$key}"), '/').'/',
+                ['base_url', 'agent_base_url'],
+            ));
+            $data = $event->request->data();
+
+            if ($isGemini && $event->response->successful() && empty($data['stream'])) {
+                $model = $data['model'] ?? Str::before(Str::afterLast($url, '/'), ':');
+                AiMeter::recordCurrent((string) $model, $event->response->json('usage'));
+            }
         });
 
         RateLimiter::for('assistant', static function (Request $request): Limit {

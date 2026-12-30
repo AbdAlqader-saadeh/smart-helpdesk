@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureMcpAccess;
 use App\Http\Middleware\LimitRequestSize;
+use App\Http\Middleware\RejectMcpOnlyTokens;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -15,12 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     // Channel permissions are checked with the same Bearer token as the API.
-    ->withBroadcasting(__DIR__.'/../routes/channels.php', ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum']])
+    ->withBroadcasting(__DIR__.'/../routes/channels.php', ['prefix' => 'api', 'middleware' => ['api', 'mcp.reject', 'auth:sanctum']])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: [SetLocale::COOKIE_NAME]);
         $middleware->append(SetLocale::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->append(LimitRequestSize::class);
+        $middleware->alias(['mcp.staff' => EnsureMcpAccess::class, 'mcp.reject' => RejectMcpOnlyTokens::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

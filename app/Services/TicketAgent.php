@@ -7,6 +7,7 @@ use App\Models\AiRun;
 use App\Models\Team;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Support\AiMeter;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -42,6 +43,11 @@ class TicketAgent
      * @throws RuntimeException when the AI service cannot be used
      */
     public function run(Ticket $ticket, User $user): AiRun
+    {
+        return AiMeter::for('agent', (int) $ticket->organization_id, fn (): AiRun => $this->loop($ticket, $user));
+    }
+
+    private function loop(Ticket $ticket, User $user): AiRun
     {
         $history = [['type' => 'user_input', 'content' => [['type' => 'text', 'text' => $this->describe($ticket)]]]];
         $proposals = [];
