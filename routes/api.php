@@ -3,11 +3,14 @@
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\KnowledgeArticleController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketReplyController;
+use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +20,12 @@ Route::middleware('throttle:api')->group(function (): void {
 
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:login');
+
+    Route::middleware('throttle:register')->group(function (): void {
+        Route::post('/invitations/accept', [InvitationController::class, 'accept']);
+        Route::post('/forgot-password', [PasswordResetController::class, 'request']);
+        Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+    });
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/logout', [AuthController::class, 'logout']);
@@ -55,6 +64,10 @@ Route::middleware('throttle:api')->group(function (): void {
 
         Route::get('/tickets/stats', [TicketController::class, 'stats']);
         Route::apiResource('tickets', TicketController::class);
+
+        Route::get('/users', [UserController::class, 'index']);
+        Route::patch('/users/{user}', [UserController::class, 'update'])->whereNumber('user');
+        Route::apiResource('invitations', InvitationController::class)->only(['index', 'store', 'destroy'])->whereNumber('invitation');
 
         Route::get('/staff', [TeamController::class, 'staff']);
         Route::get('/audit-logs', [AuditLogController::class, 'index']);

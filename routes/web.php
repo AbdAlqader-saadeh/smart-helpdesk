@@ -11,6 +11,9 @@ Route::middleware('throttle:web')->group(function (): void {
         'initialMode' => 'register',
         'company' => Organization::where('slug', $company)->firstOrFail(),
     ]))->name('register.company');
+    Route::view('/forgot-password', 'account', ['mode' => 'forgot'])->name('password.request');
+    Route::get('/reset-password/{token}', fn (string $token) => view('account', ['mode' => 'reset', 'token' => $token]))->name('password.reset');
+    Route::get('/invite/{token}', fn (string $token) => view('account', ['mode' => 'invite', 'token' => $token]))->name('invite');
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::view('/settings', 'settings')->name('settings');
     Route::view('/assistant', 'assistant')->name('assistant');
