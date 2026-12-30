@@ -27,6 +27,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('tickets', function (Blueprint $table): void {
+            // MySQL lets the composite index serve the organization foreign key; give it
+            // another one before dropping it.
+            $table->index('organization_id');
             $table->dropIndex(['organization_id', 'status', 'closed_at']);
             $table->dropColumn('closed_at');
         });
