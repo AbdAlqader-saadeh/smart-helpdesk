@@ -33,6 +33,7 @@ class StoreTicketReplyRequest extends FormRequest
     {
         return [
             'body' => ['required', 'string', 'min:1', 'max:4000'],
+            'is_internal' => $this->user()->isStaff() ? ['sometimes', 'boolean'] : ['missing'],
             'ticket_id' => ['missing'],
             'user_id' => ['missing'],
         ];

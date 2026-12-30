@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 #[ObservedBy(TicketSlaObserver::class)]
 class Ticket extends Model
@@ -65,6 +66,11 @@ class Ticket extends Model
     protected static function booted(): void
     {
         // A ticket always belongs to its owner's organization.
+        static::deleted(static function (self $ticket): void {
+            // Rows cascade in the database; the files have to be removed here.
+            Storage::disk('local')->deleteDirectory("attachments/{$ticket->id}");
+        });
+
         static::creating(static function (self $ticket): void {
             $ticket->organization_id ??= User::query()->whereKey($ticket->user_id)->value('organization_id');
         });
@@ -136,6 +142,11 @@ class Ticket extends Model
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(TicketAttachment::class);
     }
 
     /**

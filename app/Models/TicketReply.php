@@ -16,6 +16,11 @@ class TicketReply extends Model
         'body',
     ];
 
+    protected function casts(): array
+    {
+        return ['is_internal' => 'boolean'];
+    }
+
     /**
      * Register model lifecycle hooks to keep ticket summary caches fresh.
      */
@@ -28,7 +33,7 @@ class TicketReply extends Model
         static::created($invalidate);
         // The first reply from staff answers the SLA response target.
         static::created(static function (self $reply): void {
-            if ($reply->user?->isStaff()) {
+            if (! $reply->is_internal && $reply->user?->isStaff()) {
                 Ticket::query()->whereKey($reply->ticket_id)->whereNull('first_responded_at')
                     ->update(['first_responded_at' => now()]);
             }

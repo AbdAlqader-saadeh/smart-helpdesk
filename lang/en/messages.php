@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'too_many_attachments' => 'This ticket already has the maximum number of attachments.',
     'invalid_credentials' => 'The provided credentials are incorrect.',
     'payload_too_large' => 'Request payload is too large.',
     'assistant_no_match' => 'I could not find a relevant article in our knowledge base for your question. Would you like to open a support ticket so our team can help you directly?',

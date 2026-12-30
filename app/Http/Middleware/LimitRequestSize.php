@@ -15,7 +15,11 @@ class LimitRequestSize
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $maxBytes = max(1, (int) config('security.max_request_bytes', 65536));
+        // Only the upload endpoint may exceed the normal body limit.
+        $isUpload = $request->isMethod('POST') && $request->is('api/tickets/*/attachments');
+        $maxBytes = max(1, $isUpload
+            ? (int) config('security.max_upload_bytes', 2_200_000)
+            : (int) config('security.max_request_bytes', 65536));
         $contentLength = (int) $request->headers->get('Content-Length', '0');
 
         if ($contentLength > $maxBytes || strlen($request->getContent()) > $maxBytes) {

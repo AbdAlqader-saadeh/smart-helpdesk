@@ -19,6 +19,7 @@ class TicketReplyResource extends JsonResource
             'ticket_id' => $this->ticket_id,
             'user_id' => $this->user_id,
             'body' => $this->body,
+            'is_internal' => (bool) $this->is_internal,
             'author' => $this->whenLoaded('user', fn (): array => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

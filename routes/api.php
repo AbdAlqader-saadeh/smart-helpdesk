@@ -4,6 +4,7 @@ use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KnowledgeArticleController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketReplyController;
 use Illuminate\Http\Request;
@@ -37,6 +38,10 @@ Route::middleware('throttle:api')->group(function (): void {
             ->name('tickets.summarize');
 
         Route::scopeBindings()->group(function (): void {
+            Route::get('/tickets/{ticket}/attachments', [TicketAttachmentController::class, 'index']);
+            Route::post('/tickets/{ticket}/attachments', [TicketAttachmentController::class, 'store']);
+            Route::get('/tickets/{ticket}/attachments/{attachment}', [TicketAttachmentController::class, 'show']);
+            Route::delete('/tickets/{ticket}/attachments/{attachment}', [TicketAttachmentController::class, 'destroy']);
             Route::get('/tickets/{ticket}/replies', [TicketReplyController::class, 'index'])
                 ->name('tickets.replies.index');
             Route::post('/tickets/{ticket}/replies', [TicketReplyController::class, 'store'])
