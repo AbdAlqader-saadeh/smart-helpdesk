@@ -68,6 +68,13 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **AI usage:** every Gemini call is counted per company and feature (`GET /api/ai-usage`, admin). Set `GEMINI_PRICE_INPUT` / `GEMINI_PRICE_OUTPUT` (USD per million tokens) to see cost.
 - **Voice:** a microphone button on the new ticket, reply and assistant fields (`POST /api/transcribe`, 60 seconds, not stored; the text is reviewed before sending), and a listen button on assistant answers using the browser's voices. Microphones need `localhost` or HTTPS.
 - **AI quality:** `php artisan ai:eval` scores triage and knowledge-base answers on the examples in `evals/cases.json`. It calls the real API.
+- **SSO:** OpenID Connect per company (`/settings`, then `/sso`). Existing members only; accounts with two-step verification keep using their password.
+- **Custom roles:** extra rights for agents (`analytics.view`, `knowledge.manage`).
+- **Analytics:** `/analytics` and `GET /api/analytics` (last 30 days).
+- **Privacy:** emails, cards, IBANs and phone numbers are removed from customer text before it reaches the AI (`AI_REDACT_PII`). Names are not detected.
+- **Vector database (optional):** set `QDRANT_URL` and run `php artisan vectors:sync`.
+- **API reference:** [docs/openapi.json](docs/openapi.json); locally also at `/docs/api`. Refresh with `php artisan scramble:export --path=docs/openapi.json`.
+- **CI:** GitHub Actions runs style, tests, audits and the Docker build.
 - **Pages:** `/settings` (members, invitations, teams, audit log), `/security` (two-factor).
 
 ## Tech Stack
@@ -178,16 +185,16 @@ Open `http://localhost:8000` (append `?lang=ar` for Arabic RTL). The API base UR
 
 ### Option 2: Docker Compose
 
-The multi-stage [Dockerfile](Dockerfile) compiles Vite assets with `node:22-alpine` and bundles them into a `php:8.2-cli` image running as a non-root user.
+The multi-stage [Dockerfile](Dockerfile) builds assets with `node:22-alpine` and serves the app with Apache (`php:8.2-apache`) as a non-root user, without dev packages. Put it behind a TLS proxy in real use.
 
 1. Create `.env` from `.env.example` (never commit `.env`):
    ```bash
    cp .env.example .env
    ```
-2. Build images, generate `APP_KEY`, and start `db` (MySQL 8.0), `app` (port `8000`), and `queue`:
+2. Set `DOCKER_DB_PASSWORD` and `DOCKER_DB_ROOT_PASSWORD` in `.env`, build, and put the key printed by `key:generate --show` in `APP_KEY`. This starts `db`, `app` (port `8000`), `queue` and `scheduler`; add `--profile realtime` for Reverb or `--profile vectors` for Qdrant (then `php artisan vectors:sync`):
    ```bash
    docker compose build
-   docker compose run --rm app php artisan key:generate
+   docker compose run --rm app php artisan key:generate --show
    docker compose up -d
    ```
    The `app` service waits for MySQL to become healthy and runs `php artisan migrate --force` automatically before starting.
@@ -526,7 +533,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **143 passed (1049 assertions)**.
+Latest verified result: **147 passed (1084 assertions)**.
 
 ## Security Notes
 
