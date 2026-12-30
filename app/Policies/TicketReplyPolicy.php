@@ -5,14 +5,21 @@ namespace App\Policies;
 use App\Models\Ticket;
 use App\Models\TicketReply;
 use App\Models\User;
+use App\Policies\Concerns\ChecksOrganization;
 
 class TicketReplyPolicy
 {
+    use ChecksOrganization;
+
     /**
      * Grant admins full access to ticket reply actions.
      */
-    public function before(User $user, string $ability): ?bool
+    public function before(User $user, string $ability, mixed ...$arguments): ?bool
     {
+        if ($this->crossesOrganization($user, $arguments)) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }

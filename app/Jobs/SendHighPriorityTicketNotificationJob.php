@@ -56,6 +56,7 @@ class SendHighPriorityTicketNotificationJob implements ShouldQueue
         $errors = [];
 
         $recipients = User::query()
+            ->where('organization_id', $this->ticket->organization_id)
             ->whereIn('role', [User::ROLE_AGENT, User::ROLE_ADMIN])
             ->get();
 
@@ -82,7 +83,7 @@ class SendHighPriorityTicketNotificationJob implements ShouldQueue
         }
 
         $botToken = trim((string) config('services.telegram.bot_token', ''));
-        $chatId = trim((string) config('services.telegram.chat_id', ''));
+        $chatId = $this->ticket->organization?->alertChatId() ?? '';
 
         if ($botToken !== '' && $chatId !== '') {
             try {

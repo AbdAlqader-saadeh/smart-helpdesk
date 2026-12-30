@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Cache;
 
 class Ticket extends Model
 {
+    use BelongsToOrganization;
+
     public const STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
 
     public const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
@@ -48,6 +51,14 @@ class Ticket extends Model
             'embedding' => 'array',
             'priority_set_by_agent' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // A ticket always belongs to its owner's organization.
+        static::creating(static function (self $ticket): void {
+            $ticket->organization_id ??= User::query()->whereKey($ticket->user_id)->value('organization_id');
+        });
     }
 
     /**

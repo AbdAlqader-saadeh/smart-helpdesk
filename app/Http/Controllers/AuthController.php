@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Models\Organization;
 use App\Models\User;
 use DateTimeInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -16,24 +18,38 @@ use Laravel\Sanctum\PersonalAccessToken;
 class AuthController extends Controller
 {
     /**
-     * Register a new customer account and issue a Sanctum token.
+     * Register and issue a Sanctum token. Naming a new company makes the user its admin;
+     * otherwise the user is a customer of the given (or default) organization.
      */
     public function register(RegisterRequest $request): JsonResponse
     {
         $validated = $request->validated();
 
-        $user = new User([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-        ]);
-        $user->role = User::ROLE_CUSTOMER;
-        $user->save();
+        $user = DB::transaction(static function () use ($validated): User {
+            $companyName = $validated['company_name'] ?? null;
+
+            $organization = match (true) {
+                $companyName !== null => Organization::createWithSlug($companyName),
+                isset($validated['organization']) => Organization::where('slug', $validated['organization'])->firstOrFail(),
+                default => Organization::default(),
+            };
+
+            $user = new User([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+            ]);
+            $user->role = $companyName !== null ? User::ROLE_ADMIN : User::ROLE_CUSTOMER;
+            $user->organization_id = $organization->id;
+            $user->save();
+
+            return $user;
+        });
 
         $token = $user->createToken('auth_token', ['*'], $this->tokenExpiresAt())->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => $user->load('organization:id,name,slug'),
             'token' => $token,
             'token_type' => 'Bearer',
         ], Response::HTTP_CREATED);
@@ -60,7 +76,7 @@ class AuthController extends Controller
         $token = $user->createToken($tokenName, ['*'], $this->tokenExpiresAt())->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => $user->load('organization:id,name,slug'),
             'token' => $token,
             'token_type' => 'Bearer',
         ]);

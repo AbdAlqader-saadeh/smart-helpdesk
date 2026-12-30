@@ -4,14 +4,21 @@ namespace App\Policies;
 
 use App\Models\KnowledgeArticle;
 use App\Models\User;
+use App\Policies\Concerns\ChecksOrganization;
 
 class KnowledgeArticlePolicy
 {
+    use ChecksOrganization;
+
     /**
      * Grant admins full CRUD access to knowledge-base articles.
      */
-    public function before(User $user, string $ability): ?bool
+    public function before(User $user, string $ability, mixed ...$arguments): ?bool
     {
+        if ($this->crossesOrganization($user, $arguments)) {
+            return false;
+        }
+
         if ($user->isAdmin()) {
             return true;
         }

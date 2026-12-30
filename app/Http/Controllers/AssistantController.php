@@ -19,7 +19,7 @@ class AssistantController extends Controller
         $question = $request->validated('question');
 
         try {
-            $result = $knowledgeBaseService->answerQuestion($question, app()->getLocale());
+            $result = $knowledgeBaseService->answerQuestion($question, (int) $request->user()->organization_id, app()->getLocale());
         } catch (RuntimeException $exception) {
             Log::error('RAG help assistant request failed.', [
                 'user_id' => $request->user()?->id,

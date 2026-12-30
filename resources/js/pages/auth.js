@@ -19,6 +19,9 @@ export function initAuthPage() {
     const passwordInput = document.getElementById('auth-password');
     const confirmInput = document.getElementById('auth-password-confirmation');
     const tabs = document.querySelectorAll('[data-auth-tab]');
+    const companyGroup = document.getElementById('field-company-group');
+    const companyInput = document.getElementById('auth-company');
+    const organization = body.dataset.organization || '';
 
     const clearErrors = () => {
         if (errorAlert) {
@@ -29,7 +32,7 @@ export function initAuthPage() {
             el.classList.add('hidden');
             el.textContent = '';
         });
-        [nameInput, emailInput, passwordInput, confirmInput].forEach((input) => {
+        [nameInput, emailInput, passwordInput, confirmInput, companyInput].forEach((input) => {
             input?.classList.remove('input-error');
         });
     };
@@ -43,6 +46,7 @@ export function initAuthPage() {
         nameGroup?.classList.toggle('hidden', !isRegister);
         confirmGroup?.classList.toggle('hidden', !isRegister);
         registerNote?.classList.toggle('hidden', !isRegister);
+        companyGroup?.classList.toggle('hidden', !isRegister);
 
         if (nameInput) nameInput.required = isRegister;
         if (confirmInput) confirmInput.required = isRegister;
@@ -63,7 +67,8 @@ export function initAuthPage() {
             tab.classList.toggle('text-base-content/65', !active);
         });
 
-        const url = isRegister ? '/register' : '/login';
+        const registerUrl = organization ? `/register/${organization}` : '/register';
+        const url = isRegister ? registerUrl : '/login';
         if (window.location.pathname !== url) {
             window.history.replaceState({}, '', url);
         }
@@ -92,6 +97,8 @@ export function initAuthPage() {
                       email: emailInput?.value.trim() || '',
                       password: passwordInput?.value || '',
                       password_confirmation: confirmInput?.value || '',
+                      ...(organization ? { organization } : {}),
+                      ...(companyInput?.value.trim() ? { company_name: companyInput.value.trim() } : {}),
                   }
                 : {
                       email: emailInput?.value.trim() || '',

@@ -1,11 +1,16 @@
 <?php
 
+use App\Models\Organization;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:web')->group(function (): void {
     Route::view('/', 'welcome')->name('home');
     Route::view('/login', 'auth', ['initialMode' => 'login'])->name('login');
     Route::view('/register', 'auth', ['initialMode' => 'register'])->name('register');
+    Route::get('/register/{company}', fn (string $company) => view('auth', [
+        'initialMode' => 'register',
+        'company' => Organization::where('slug', $company)->firstOrFail(),
+    ]))->name('register.company');
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::view('/assistant', 'assistant')->name('assistant');
     Route::view('/knowledge-base', 'knowledge-base')->name('knowledge-base');

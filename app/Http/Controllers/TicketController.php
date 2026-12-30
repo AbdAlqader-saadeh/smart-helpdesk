@@ -27,7 +27,9 @@ class TicketController extends Controller
     {
         Gate::authorize('viewAny', Ticket::class);
 
-        $query = Ticket::query()->latest();
+        $query = Ticket::query()
+            ->where('organization_id', $request->user()->organization_id)
+            ->latest();
 
         if ($request->user()->isCustomer()) {
             $query->where('user_id', $request->user()->id);
@@ -93,6 +95,7 @@ class TicketController extends Controller
         $ranked = [];
 
         Ticket::query()
+            ->where('organization_id', $ticket->organization_id)
             ->whereKeyNot($ticket->getKey())
             ->whereNotNull('embedding')
             ->select([

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\KnowledgeArticle;
+use App\Models\Organization;
 use Illuminate\Database\Seeder;
 
 class KnowledgeArticleSeeder extends Seeder
@@ -71,7 +72,10 @@ class KnowledgeArticleSeeder extends Seeder
                 'locale' => $data['locale'],
                 'is_published' => true,
             ]);
-            $article->forceFill(['slug' => $data['slug']])->save();
+            $article->forceFill([
+                'slug' => $data['slug'],
+                'organization_id' => $article->organization_id ?? Organization::default()->id,
+            ])->save();
         }
     }
 }

@@ -37,6 +37,10 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'max:128', Password::defaults(), 'confirmed'],
+            // company_name opens a new organization; organization joins an existing one.
+            'company_name' => ['nullable', 'string', 'min:2', 'max:100', 'prohibits:organization'],
+            'organization' => ['nullable', 'string', 'exists:organizations,slug'],
+            'organization_id' => ['missing'],
             'role' => ['missing'],
             'email_verified_at' => ['missing'],
             'remember_token' => ['missing'],

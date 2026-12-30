@@ -86,12 +86,16 @@ return [
     'email' => 'البريد الإلكتروني',
     'email_placeholder' => 'you@company.com',
     'password' => 'كلمة المرور',
+    'company_name' => 'اسم الشركة (اختياري)',
+    'company_name_placeholder' => 'بينشئ مساحة عمل جديدة وبتصير مديرها',
+    'joining_company' => 'أنت تنضم إلى :company كعميل',
+    'copy_signup_link' => 'انسخ رابط تسجيل العملاء',
     'password_placeholder' => '8 أحرف أو أرقام على الأقل',
     'confirm_password' => 'تأكيد كلمة المرور',
     'confirm_password_placeholder' => 'أعد إدخال كلمة المرور',
-    'register_role_note_before' => 'تُنشأ الحسابات الجديدة بصلاحية',
+    'register_role_note_before' => 'بدون اسم شركة يُنشأ حسابك بصلاحية',
     'register_role_note_role' => 'عميل',
-    'register_role_note_after' => 'تلقائياً.',
+    'register_role_note_after' => '.',
     'back_to_landing' => 'العودة إلى الصفحة الرئيسية',
 
     // Dashboard

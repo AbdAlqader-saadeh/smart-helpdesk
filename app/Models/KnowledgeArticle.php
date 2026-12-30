@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,8 @@ use Illuminate\Support\Str;
 
 class KnowledgeArticle extends Model
 {
+    use BelongsToOrganization;
+
     public const LOCALES = ['en', 'ar'];
 
     /**
@@ -33,6 +36,13 @@ class KnowledgeArticle extends Model
         return [
             'is_published' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(static function (self $article): void {
+            $article->organization_id ??= Organization::default()->id;
+        });
     }
 
     /**

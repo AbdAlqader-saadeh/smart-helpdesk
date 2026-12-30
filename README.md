@@ -4,7 +4,7 @@ A full-stack Laravel 12 helpdesk application combining a role-scoped REST API (L
 
 ## Features
 
-- **Authentication (Laravel Sanctum):** Public registration (always assigned `customer`), login with expiring Bearer tokens (`SANCTUM_TOKEN_EXPIRATION`), current-user profile, and single-token logout.
+- **Authentication (Laravel Sanctum):** Public registration (`customer`, or `admin` of a newly named company), login with expiring Bearer tokens (`SANCTUM_TOKEN_EXPIRATION`), current-user profile, and single-token logout.
 - **Role-Based Access Control (`TicketPolicy`, `TicketReplyPolicy`, `KnowledgeArticlePolicy`):**
   - `customer`: Creates tickets, views/updates only their own tickets (no `status`/`priority`/`sentiment`/`suggested_reply`), reads and posts replies on their own tickets, and asks the RAG Help Assistant.
   - `agent`: Views all tickets (including `sentiment` and `suggested_reply`), updates `status` and `priority` (locking priority against AI overrides), reads/posts replies, runs AI ticket summarization, and views similar tickets.
@@ -36,6 +36,15 @@ A full-stack Laravel 12 helpdesk application combining a role-scoped REST API (L
   - Built with Inter + IBM Plex Sans Arabic, keyboard shortcuts, skeletons, empty/error states, toasts, and safe DOM helpers (zero `innerHTML` / `{!!`).
 - **Hardened HTTP & Security Layer:**
   - Rate limiters (`api`, `web`, `login`, `register`, `assistant`, `summarize`), `LimitRequestSize` (`413`), `SecurityHeaders` (CSP, HSTS on HTTPS, `X-Frame-Options: DENY`, `nosniff`), strict CORS allowlist, restricted model `$fillable`, and key-free error/log messages.
+
+## Organizations (Multi-tenancy)
+
+Every user, ticket and knowledge article belongs to one organization, and no role (admin included) can reach another organization's data (`404`).
+
+- **Open a workspace:** register with `company_name`; you become its `admin`.
+- **Join as a customer:** use `/register/{slug}` (admins copy the link from the sidebar), or send `organization` in `POST /api/register`.
+- **Neither:** the account joins the `default` organization.
+- Similar tickets, the help assistant and alert emails are filtered by organization. `TELEGRAM_CHAT_ID` serves the default organization only; others set `organizations.telegram_chat_id`.
 
 ## Tech Stack
 
@@ -170,7 +179,7 @@ The multi-stage [Dockerfile](Dockerfile) compiles Vite assets with `node:22-alpi
 
 ### Assigning `agent` or `admin` Roles
 
-Public registration always assigns `customer` (`role` is excluded from `$fillable` and rejected if sent). To promote a user locally:
+Joining an existing organization always assigns `customer` (`role` is excluded from `$fillable` and rejected if sent). To promote a member locally:
 
 ```bash
 php artisan tinker
@@ -493,7 +502,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **94 passed (703 assertions)**.
+Latest verified result: **100 passed (747 assertions)**.
 
 ## Security Notes
 

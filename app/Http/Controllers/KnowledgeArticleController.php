@@ -8,6 +8,7 @@ use App\Http\Resources\KnowledgeArticleResource;
 use App\Jobs\EmbedKnowledgeArticleJob;
 use App\Models\KnowledgeArticle;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -17,11 +18,12 @@ class KnowledgeArticleController extends Controller
     /**
      * Display a listing of knowledge-base articles (admin only).
      */
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', KnowledgeArticle::class);
 
         $articles = KnowledgeArticle::query()
+            ->where('organization_id', $request->user()->organization_id)
             ->withCount([
                 'chunks',
                 'chunks as embedded_chunks_count' => static fn ($q) => $q->whereNotNull('embedding'),
@@ -49,6 +51,7 @@ class KnowledgeArticleController extends Controller
         $article->forceFill([
             'slug' => KnowledgeArticle::generateUniqueSlug($validated['title']),
             'created_by' => $request->user()->id,
+            'organization_id' => $request->user()->organization_id,
         ])->save();
 
         EmbedKnowledgeArticleJob::dispatch($article)->afterCommit();

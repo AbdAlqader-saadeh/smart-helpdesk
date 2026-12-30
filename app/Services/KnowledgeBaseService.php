@@ -118,7 +118,7 @@ class KnowledgeBaseService
      *
      * @return list<array{article_id: int, article_title: string, article_slug: string, content: string, score: float}>
      */
-    public function retrieveRelevantChunks(string $question, ?int $limit = null): array
+    public function retrieveRelevantChunks(string $question, int $organizationId, ?int $limit = null): array
     {
         $topK = max(1, min(10, $limit ?? (int) config('services.gemini.rag_top_k', 4)));
         $threshold = max(-1.0, min(1.0, (float) config('services.gemini.rag_similarity_threshold', 0.55)));
@@ -130,7 +130,9 @@ class KnowledgeBaseService
 
         KnowledgeArticleChunk::query()
             ->whereNotNull('embedding')
-            ->whereHas('article', static fn ($query) => $query->where('is_published', true))
+            ->whereHas('article', static fn ($query) => $query
+                ->where('organization_id', $organizationId)
+                ->where('is_published', true))
             ->with(['article:id,title,slug,is_published'])
             ->select(['id', 'knowledge_article_id', 'chunk_index', 'content', 'embedding', 'embedding_model'])
             ->chunkById(200, function ($chunks) use ($queryVector, $dimensions, $currentModel, $threshold, $topK, &$ranked): void {
@@ -178,10 +180,10 @@ class KnowledgeBaseService
      *
      * @return array{found: bool, answer: string, citations: list<array{id: int, title: string, slug: string}>, offer_ticket: bool}
      */
-    public function answerQuestion(string $question, ?string $preferredLocale = null): array
+    public function answerQuestion(string $question, int $organizationId, ?string $preferredLocale = null): array
     {
         $locale = $this->resolveLocale($question, $preferredLocale);
-        $chunks = $this->retrieveRelevantChunks($question);
+        $chunks = $this->retrieveRelevantChunks($question, $organizationId);
 
         if ($chunks === []) {
             return $this->notFoundResponse($locale);

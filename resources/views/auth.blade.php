@@ -2,7 +2,7 @@
 
 @section('title', __('ui.auth_title'))
 @section('page', 'auth')
-@section('body-attrs')data-initial-mode="{{ $initialMode ?? 'login' }}"@endsection
+@section('body-attrs')data-initial-mode="{{ $initialMode ?? 'login' }}" data-organization="{{ isset($company) ? $company->slug : '' }}"@endsection
 
 @section('content')
 <main id="main-content" class="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative">
@@ -89,6 +89,23 @@
                 >
                 <p data-field-error="name" class="hidden text-xs text-error"></p>
             </div>
+
+            @isset($company)
+                <p class="text-xs text-center font-medium text-base-content/70">{{ __('ui.joining_company', ['company' => $company->name]) }}</p>
+            @else
+                <div id="field-company-group" class="hidden space-y-1.5">
+                    <label for="auth-company" class="block text-xs font-medium text-base-content/80">{{ __('ui.company_name') }}</label>
+                    <input
+                        id="auth-company"
+                        name="company_name"
+                        type="text"
+                        autocomplete="organization"
+                        placeholder="{{ __('ui.company_name_placeholder') }}"
+                        class="input input-bordered w-full input-sm h-9 bg-base-100"
+                    >
+                    <p data-field-error="company_name" class="hidden text-xs text-error"></p>
+                </div>
+            @endisset
 
             <div class="space-y-1.5">
                 <label for="auth-email" class="block text-xs font-medium text-base-content/80">{{ __('ui.email') }}</label>

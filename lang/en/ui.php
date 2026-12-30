@@ -86,12 +86,16 @@ return [
     'email' => 'Email',
     'email_placeholder' => 'you@company.com',
     'password' => 'Password',
+    'company_name' => 'Company name (optional)',
+    'company_name_placeholder' => 'Creates a new workspace, you become its admin',
+    'joining_company' => 'You are joining :company as a customer',
+    'copy_signup_link' => 'Copy customer signup link',
     'password_placeholder' => 'At least 8 characters',
     'confirm_password' => 'Confirm password',
     'confirm_password_placeholder' => 'Repeat password',
-    'register_role_note_before' => 'New accounts are created with the',
+    'register_role_note_before' => 'Without a company name you join as a',
     'register_role_note_role' => 'customer',
-    'register_role_note_after' => 'role.',
+    'register_role_note_after' => '.',
     'back_to_landing' => 'Back to landing page',
 
     // Dashboard

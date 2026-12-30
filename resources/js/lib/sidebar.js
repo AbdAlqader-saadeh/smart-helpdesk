@@ -67,6 +67,21 @@ export function renderSidebarUser(user) {
     const roleEl = document.getElementById('sidebar-user-role');
     const initialsEl = document.getElementById('sidebar-user-initials');
 
+    const signupBtn = document.getElementById('sidebar-signup-link');
+    const slug = user?.role === 'admin' ? user.organization?.slug : null;
+    signupBtn?.classList.toggle('hidden', !slug);
+    if (signupBtn) {
+        signupBtn.onclick = async () => {
+            const link = `${window.location.origin}/register/${slug}`;
+            try {
+                await navigator.clipboard.writeText(link);
+                showToast(t('signup_link_copied'), 'success');
+            } catch {
+                window.prompt(t('copy_manual'), link);
+            }
+        };
+    }
+
     if (!user) {
         card?.classList.add('hidden');
         signInLink?.classList.remove('hidden');
