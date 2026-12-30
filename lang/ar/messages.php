@@ -12,6 +12,7 @@ return [
     'two_factor_invalid' => 'الرمز غير صحيح.',
     'agent_unavailable' => 'وكيل الذكاء الاصطناعي غير متاح حاليًا. حاول بعد قليل.',
     'action_already_decided' => 'تم البت في هذا الاقتراح من قبل.',
+    'webhook_unsafe_url' => 'استخدم عنوان HTTPS عامًا.',
     'too_many_attachments' => 'وصلت هذه التذكرة إلى الحد الأقصى من المرفقات.',
     'invalid_credentials' => 'بيانات الدخول غير صحيحة.',
     'payload_too_large' => 'حجم الطلب أكبر من الحد المسموح.',
