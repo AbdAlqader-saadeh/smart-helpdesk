@@ -533,7 +533,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **147 passed (1084 assertions)**.
+Latest verified result: **148 passed (1087 assertions)**.
 
 ## Security Notes
 

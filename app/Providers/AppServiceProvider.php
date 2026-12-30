@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Support\AiMeter;
+use App\Support\GeminiRetry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -62,6 +64,8 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(60)->by('key|'.$request->route('key')),
             ];
         });
+
+        Http::globalMiddleware(GeminiRetry::middleware());
 
         // Every Gemini response is counted. Streamed ones are counted by their reader.
         Event::listen(static function (ResponseReceived $event): void {
