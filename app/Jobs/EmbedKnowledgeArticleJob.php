@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\KnowledgeArticle;
 use App\Models\KnowledgeArticleChunk;
 use App\Services\AiTicketService;
+use App\Services\VectorStore;
 use App\Support\AiMeter;
 use App\Services\KnowledgeBaseService;
 use Illuminate\Bus\Queueable;
@@ -74,6 +75,8 @@ class EmbedKnowledgeArticleJob implements ShouldQueue
                 ])->save();
             }
         });
+
+        app(VectorStore::class)->index($this->article);
     }
 
     /**

@@ -16,6 +16,7 @@ class KnowledgeBaseService
 
     public function __construct(
         private AiTicketService $aiTicketService,
+        private VectorStore $vectorStore,
     ) {}
 
     /**
@@ -127,8 +128,11 @@ class KnowledgeBaseService
         $queryVector = $this->aiTicketService->embedQuery($question);
         $dimensions = count($queryVector);
         $ranked = [];
+        // With an index only its candidates are scored; without one, every chunk.
+        $candidates = $this->vectorStore->nearest($queryVector, $organizationId, $topK * 3);
 
         KnowledgeArticleChunk::query()
+            ->when($candidates !== null, static fn ($query) => $query->whereIn('id', $candidates))
             ->whereNotNull('embedding')
             ->whereHas('article', static fn ($query) => $query
                 ->where('organization_id', $organizationId)

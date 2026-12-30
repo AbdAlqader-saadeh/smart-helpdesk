@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    // Optional vector database. Empty means search the database directly.
+    'qdrant' => [
+        'url' => env('QDRANT_URL'),
+        'key' => env('QDRANT_API_KEY'),
+    ],
+
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
         'model' => env('GEMINI_MODEL', 'gemini-helium'),
