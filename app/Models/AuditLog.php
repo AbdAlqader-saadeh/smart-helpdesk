@@ -13,7 +13,7 @@ class AuditLog extends Model
     public const UPDATED_AT = null;
 
     /** Fields whose old and new values are safe and useful to keep. */
-    private const TRACKED = ['status', 'priority', 'category', 'assignee_id', 'team_id', 'is_published', 'is_internal', 'name'];
+    private const TRACKED = ['status', 'priority', 'category', 'assignee_id', 'team_id', 'is_published', 'is_internal', 'name', 'csat_rating', 'role'];
 
     /** Fields recorded as "changed" only, so customer text is not copied into the log. */
     private const REDACTED = ['title', 'description', 'body', 'suggested_reply'];

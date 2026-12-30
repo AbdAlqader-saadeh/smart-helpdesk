@@ -61,6 +61,8 @@ class Ticket extends Model
             'response_breached_at' => 'datetime',
             'resolution_due_at' => 'datetime',
             'resolved_at' => 'datetime',
+            'csat_rating' => 'integer',
+            'csat_submitted_at' => 'datetime',
             'resolution_breached_at' => 'datetime',
         ];
     }

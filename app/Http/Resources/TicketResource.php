@@ -41,6 +41,10 @@ class TicketResource extends JsonResource
                 'resolved_at' => $this->resolved_at?->toIso8601String(),
                 'resolution_breached' => $this->resolution_breached_at !== null,
             ]),
+            'csat' => $this->csat_submitted_at === null ? null : [
+                'rating' => $this->csat_rating,
+                'comment' => $this->csat_comment,
+            ],
             'user' => $this->whenLoaded('user', fn (): array => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

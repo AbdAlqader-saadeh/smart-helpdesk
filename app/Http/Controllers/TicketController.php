@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\IndexTicketRequest;
+use App\Http\Requests\RateTicketRequest;
 use App\Http\Requests\StoreTicketRequest;
 use App\Http\Requests\UpdateTicketRequest;
 use App\Http\Resources\TicketResource;
@@ -55,6 +56,20 @@ class TicketController extends Controller
     }
 
     /**
+     * The customer's satisfaction rating for a finished ticket.
+     */
+    public function rate(RateTicketRequest $request, Ticket $ticket): TicketResource
+    {
+        $ticket->forceFill([
+            'csat_rating' => $request->integer('rating'),
+            'csat_comment' => $request->validated('comment'),
+            'csat_submitted_at' => now(),
+        ])->save();
+
+        return new TicketResource($ticket);
+    }
+
+    /**
      * Ticket counts by status and priority for the dashboard cards.
      */
     public function stats(Request $request): JsonResponse
@@ -71,7 +86,14 @@ class TicketController extends Controller
                 ->all(),
         );
 
+        $csat = $request->user()->isStaff()
+            ? Ticket::query()->visibleTo($request->user())
+                ->selectRaw('count(csat_rating) as total, avg(csat_rating) as average')
+                ->toBase()->first()
+            : null;
+
         return response()->json(['data' => [
+            ...($csat ? ['csat' => ['count' => (int) $csat->total, 'average' => $csat->total ? round((float) $csat->average, 1) : null]] : []),
             'total' => Ticket::query()->visibleTo($request->user())->count(),
             'status' => $count('status', Ticket::STATUSES),
             'priority' => $count('priority', Ticket::PRIORITIES),

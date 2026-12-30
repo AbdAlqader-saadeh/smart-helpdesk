@@ -19,7 +19,7 @@ class TicketPolicy
             return false;
         }
 
-        if ($user->isAdmin()) {
+        if ($user->isAdmin() && $ability !== 'rate') {
             return true;
         }
 
@@ -80,6 +80,17 @@ class TicketPolicy
     public function summarize(User $user, Ticket $ticket): bool
     {
         return $user->isAgent();
+    }
+
+    /**
+     * Only the customer who opened a finished ticket may rate it, and only once.
+     */
+    public function rate(User $user, Ticket $ticket): bool
+    {
+        return $user->isCustomer()
+            && (int) $ticket->user_id === (int) $user->id
+            && in_array($ticket->status, ['resolved', 'closed'], true)
+            && $ticket->csat_submitted_at === null;
     }
 
     /**

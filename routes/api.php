@@ -51,6 +51,8 @@ Route::middleware('throttle:api')->group(function (): void {
                 ->name('tickets.replies.destroy');
         });
 
+        Route::post('/tickets/{ticket}/rating', [TicketController::class, 'rate']);
+
         Route::get('/tickets/stats', [TicketController::class, 'stats']);
         Route::apiResource('tickets', TicketController::class);
 
