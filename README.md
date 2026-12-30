@@ -66,6 +66,7 @@ Every user, ticket and knowledge article belongs to one organization, and no rol
 - **Live updates:** set `BROADCAST_CONNECTION=reverb` and the `REVERB_*` values, then run `php artisan reverb:start`.
 - **MCP server:** `POST /mcp` for AI clients (search tickets, read a ticket, search the knowledge base, add an internal note). Staff create a 30-day token on `/security`; that token cannot use the REST API.
 - **AI usage:** every Gemini call is counted per company and feature (`GET /api/ai-usage`, admin). Set `GEMINI_PRICE_INPUT` / `GEMINI_PRICE_OUTPUT` (USD per million tokens) to see cost.
+- **Voice:** a microphone button on the new ticket, reply and assistant fields (`POST /api/transcribe`, 60 seconds, not stored; the text is reviewed before sending), and a listen button on assistant answers using the browser's voices. Microphones need `localhost` or HTTPS.
 - **AI quality:** `php artisan ai:eval` scores triage and knowledge-base answers on the examples in `evals/cases.json`. It calls the real API.
 - **Pages:** `/settings` (members, invitations, teams, audit log), `/security` (two-factor).
 
@@ -525,7 +526,7 @@ The suite runs against an in-memory SQLite database with `Http::fake()`, `Queue:
 php artisan test
 ```
 
-Latest verified result: **142 passed (1042 assertions)**.
+Latest verified result: **143 passed (1049 assertions)**.
 
 ## Security Notes
 

@@ -250,7 +250,7 @@
 
             <div class="space-y-1.5">
                 <label for="create-description" class="block text-xs font-medium text-base-content/80">{{ __('ui.field_description') }}</label>
-                <textarea id="create-description" name="description" rows="4" required placeholder="{{ __('ui.field_description_placeholder') }}" class="textarea textarea-bordered w-full text-sm bg-base-100"></textarea>
+                <textarea id="create-description" data-voice name="description" rows="4" required placeholder="{{ __('ui.field_description_placeholder') }}" class="textarea textarea-bordered w-full text-sm bg-base-100"></textarea>
                 <p data-create-error="description" class="hidden text-xs text-error"></p>
             </div>
 

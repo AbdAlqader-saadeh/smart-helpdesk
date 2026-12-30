@@ -14,6 +14,8 @@ return [
     'action_already_decided' => 'تم البت في هذا الاقتراح من قبل.',
     'webhook_unsafe_url' => 'استخدم عنوان HTTPS عامًا.',
     'widget_received' => 'شكرًا. وصلتنا رسالتك وسنرد عليك بالبريد.',
+    'unsupported_audio' => 'هذا الملف ليس تسجيلًا صوتيًا مدعومًا.',
+    'transcription_failed' => 'تعذر تحويل التسجيل إلى نص. حاول مجددًا أو اكتب رسالتك.',
     'too_many_attachments' => 'وصلت هذه التذكرة إلى الحد الأقصى من المرفقات.',
     'invalid_credentials' => 'بيانات الدخول غير صحيحة.',
     'payload_too_large' => 'حجم الطلب أكبر من الحد المسموح.',

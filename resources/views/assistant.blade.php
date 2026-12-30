@@ -98,6 +98,7 @@
                             <label for="assistant-question-input" class="sr-only">{{ __('ui.assistant_placeholder') }}</label>
                             <textarea
                                 id="assistant-question-input"
+                                data-voice
                                 name="question"
                                 rows="2"
                                 dir="auto"

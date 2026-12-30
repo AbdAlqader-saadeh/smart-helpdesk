@@ -12,11 +12,14 @@ import { initSettingsPage } from './pages/settings';
 import { initTicketDetailPage } from './pages/ticketDetail';
 import { initTicketExtras } from './pages/ticketExtras';
 import { initWidgetPage } from './pages/widget';
+import { initVoiceInput } from './lib/voice';
 
 document.addEventListener('DOMContentLoaded', () => {
     initLocaleSwitcher();
     initTheme();
     initSidebar();
+
+    initVoiceInput();
 
     const page = document.body.dataset.page;
     if (page === 'auth') {

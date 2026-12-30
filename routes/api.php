@@ -17,6 +17,7 @@ use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketReplyController;
 use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\TranscriptionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Controllers\WidgetController;
@@ -106,6 +107,8 @@ Route::middleware(['throttle:api', 'mcp.reject'])->group(function (): void {
         Route::get('/channels', [ChannelController::class, 'index']);
         Route::put('/channels/{type}', [ChannelController::class, 'update']);
         Route::delete('/channels/{type}', [ChannelController::class, 'destroy']);
+
+        Route::post('/transcribe', [TranscriptionController::class, 'store'])->middleware('throttle:assistant');
 
         Route::get('/ai-usage', [AiUsageController::class, 'index']);
         Route::post('/mcp-tokens', [McpTokenController::class, 'store'])->middleware('throttle:register');

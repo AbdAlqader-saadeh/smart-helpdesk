@@ -4,6 +4,7 @@ import { t } from '../lib/i18n';
 import { renderSidebarUser } from '../lib/sidebar';
 import { postEventStream } from '../lib/sse';
 import { showToast } from '../lib/toast';
+import { speakButton } from '../lib/voice';
 
 export async function initAssistantPage() {
     const authGate = document.getElementById('assistant-auth-gate');
@@ -106,6 +107,9 @@ export async function initAssistantPage() {
                 ])
             );
         }
+
+        const speak = result.answer ? speakButton(result.answer) : null;
+        if (speak) children.push(speak);
 
         const bubble = el('div', { className: 'flex justify-start' }, [
             el('div', { className: 'max-w-[90%] sm:max-w-[82%] ai-card px-4 py-3.5' }, children),

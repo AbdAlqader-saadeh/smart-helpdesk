@@ -244,6 +244,7 @@
                         <form id="reply-form" novalidate class="space-y-3">
                             <textarea
                                 id="reply-draft-input"
+                                data-voice
                                 name="body"
                                 rows="4"
                                 maxlength="4000"

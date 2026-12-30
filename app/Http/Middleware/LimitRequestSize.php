@@ -15,8 +15,8 @@ class LimitRequestSize
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Only the upload endpoint may exceed the normal body limit.
-        $isUpload = $request->isMethod('POST') && $request->is('api/tickets/*/attachments');
+        // Only file uploads may exceed the normal body limit.
+        $isUpload = $request->isMethod('POST') && $request->is('api/tickets/*/attachments', 'api/transcribe');
         // Providers send whole emails, larger than anything the app itself posts.
         $maxBytes = max(1, match (true) {
             $isUpload => (int) config('security.max_upload_bytes', 2_200_000),

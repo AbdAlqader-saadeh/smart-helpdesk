@@ -225,7 +225,7 @@ class SecurityAuditTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()')
             ->assertHeader('Content-Security-Policy')
             ->assertHeaderMissing('X-Powered-By');
 
