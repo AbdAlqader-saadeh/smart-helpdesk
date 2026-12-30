@@ -228,7 +228,7 @@ export async function initKnowledgeBasePage() {
             return;
         }
 
-        if (user.role !== 'admin') {
+        if (user.role !== 'admin' && !(user.permissions || []).includes('knowledge.manage')) {
             gateSignIn?.classList.add('hidden');
             gate?.classList.remove('hidden');
             return;

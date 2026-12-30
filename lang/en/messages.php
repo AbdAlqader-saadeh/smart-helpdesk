@@ -16,6 +16,7 @@ return [
     'widget_received' => 'Thanks. We received your message and will reply by email.',
     'unsupported_audio' => 'This file is not a supported audio recording.',
     'transcription_failed' => 'Could not turn the recording into text. Please try again or type it.',
+    'custom_role_agents_only' => 'Custom roles can only be given to agents.',
     'too_many_attachments' => 'This ticket already has the maximum number of attachments.',
     'invalid_credentials' => 'The provided credentials are incorrect.',
     'payload_too_large' => 'Request payload is too large.',

@@ -40,6 +40,22 @@
 
                 @include('partials.settings-integrations')
 
+                <section class="saas-surface p-5 space-y-3" aria-label="{{ __('ui.roles_heading') }}">
+                    <h2 class="text-sm font-semibold">{{ __('ui.roles_heading') }}</h2>
+                    <p class="text-xs text-base-content/60">{{ __('ui.roles_hint') }}</p>
+                    <form id="role-form" class="space-y-2">
+                        <input id="role-name" required maxlength="60" dir="auto" placeholder="{{ __('ui.role_name') }}" aria-label="{{ __('ui.role_name') }}" class="input input-bordered input-sm w-full bg-base-100">
+                        <div class="flex flex-wrap gap-3 text-xs">
+                            @foreach (\App\Models\CustomRole::PERMISSIONS as $permission)
+                                <label class="flex items-center gap-1.5"><input type="checkbox" name="permissions" value="{{ $permission }}" class="checkbox checkbox-xs"><span>{{ __('ui.permission_'.str_replace('.', '_', $permission)) }}</span></label>
+                            @endforeach
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">{{ __('ui.add_role') }}</button>
+                    </form>
+                    <ul id="roles-list" class="space-y-1 text-xs"></ul>
+                    <ul id="role-agents" class="space-y-2 text-xs"></ul>
+                </section>
+
                 <section class="saas-surface p-5 space-y-3" aria-label="{{ __('ui.ai_usage_heading') }}">
                     <h2 class="text-sm font-semibold">{{ __('ui.ai_usage_heading') }}</h2>
                     <p class="text-xs text-base-content/60">{{ __('ui.ai_usage_hint') }}</p>

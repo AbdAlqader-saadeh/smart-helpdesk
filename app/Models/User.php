@@ -7,6 +7,7 @@ use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\HasTwoFactor;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -115,6 +116,29 @@ class User extends Authenticatable
     public function isAgent(): bool
     {
         return $this->role === self::ROLE_AGENT;
+    }
+
+    public function customRole(): BelongsTo
+    {
+        return $this->belongsTo(CustomRole::class);
+    }
+
+    /** Admins hold every permission; an agent only those of their custom role. */
+    public function hasPermission(string $permission): bool
+    {
+        return $this->isAdmin() || in_array($permission, $this->permissions(), true);
+    }
+
+    /** @return list<string> */
+    public function permissions(): array
+    {
+        if ($this->isAdmin()) {
+            return CustomRole::PERMISSIONS;
+        }
+
+        $role = $this->isAgent() && $this->custom_role_id ? $this->customRole : null;
+
+        return $role && $role->organization_id === $this->organization_id ? array_values($role->permissions) : [];
     }
 
     public function isAdmin(): bool

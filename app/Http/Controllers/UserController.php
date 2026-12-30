@@ -21,7 +21,7 @@ class UserController extends Controller
         return response()->json(User::query()
             ->where('organization_id', $request->user()->organization_id)
             ->orderBy('name')
-            ->select(['id', 'name', 'email', 'role'])
+            ->select(['id', 'name', 'email', 'role', 'custom_role_id'])
             ->paginate(30));
     }
 

@@ -92,5 +92,51 @@ export function initIntegrations() {
         });
     };
 
-    return Promise.all([loadChannels(), loadWebhooks(), loadUsage()]).catch(fail);
+    const loadRoles = async () => {
+        const [{ data: roles }, members] = await Promise.all([apiRequest('/api/custom-roles'), apiRequest('/api/users')]);
+        const list = document.getElementById('roles-list');
+        clear(list);
+        roles.forEach((role) => {
+            list.appendChild(el('li', { className: 'flex items-center justify-between gap-2' }, [
+                el('span', { dir: 'auto', text: `${role.name} · ${role.permissions.join(', ')}` }),
+                el('button', {
+                    type: 'button',
+                    className: 'btn btn-ghost btn-xs text-error',
+                    text: t('delete_file'),
+                    onClick: () => apiRequest(`/api/custom-roles/${role.id}`, { method: 'DELETE' }).then(loadRoles).catch(fail),
+                }),
+            ]));
+        });
+
+        const agents = document.getElementById('role-agents');
+        clear(agents);
+        members.data.filter((member) => member.role === 'agent').forEach((member) => {
+            const select = el('select', { className: 'select select-bordered select-xs bg-base-100', 'aria-label': member.name }, [
+                el('option', { value: '', text: '—' }),
+                ...roles.map((role) => el('option', { value: String(role.id), text: role.name })),
+            ]);
+            select.value = String(member.custom_role_id ?? '');
+            select.addEventListener('change', () => {
+                apiRequest(`/api/users/${member.id}/custom-role`, { method: 'PUT', body: { custom_role_id: select.value ? Number(select.value) : null } })
+                    .then(() => showToast(t('role_saved'), 'success'))
+                    .catch(fail);
+            });
+            agents.appendChild(el('li', { className: 'flex items-center justify-between gap-2' }, [el('span', { dir: 'auto', text: member.name }), select]));
+        });
+    };
+
+    document.getElementById('role-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const permissions = [...event.target.querySelectorAll('input[name="permissions"]:checked')].map((box) => box.value);
+        const name = document.getElementById('role-name');
+        try {
+            await apiRequest('/api/custom-roles', { method: 'POST', body: { name: name.value.trim(), permissions } });
+            event.target.reset();
+            await loadRoles();
+        } catch (error) {
+            fail(error);
+        }
+    });
+
+    return Promise.all([loadChannels(), loadWebhooks(), loadUsage(), loadRoles()]).catch(fail);
 }

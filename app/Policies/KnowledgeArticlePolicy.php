@@ -11,7 +11,7 @@ class KnowledgeArticlePolicy
     use ChecksOrganization;
 
     /**
-     * Grant admins full CRUD access to knowledge-base articles.
+     * Admins, and agents granted it, get full CRUD access to knowledge-base articles.
      */
     public function before(User $user, string $ability, mixed ...$arguments): ?bool
     {
@@ -19,7 +19,7 @@ class KnowledgeArticlePolicy
             return false;
         }
 
-        if ($user->isAdmin()) {
+        if ($user->hasPermission('knowledge.manage')) {
             return true;
         }
 

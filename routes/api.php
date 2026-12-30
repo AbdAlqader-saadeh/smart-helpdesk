@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\AiUsageController;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AssistantConversationController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomRoleController;
 use App\Http\Controllers\ChannelController;
 use App\Http\Controllers\InboundController;
 use App\Http\Controllers\InvitationController;
@@ -53,7 +55,9 @@ Route::middleware(['throttle:api', 'mcp.reject'])->group(function (): void {
         Route::post('/logout', [AuthController::class, 'logout']);
 
         Route::get('/user', function (Request $request) {
-            return $request->user()->load('organization:id,name,slug');
+            $user = $request->user();
+
+            return $user->load('organization:id,name,slug')->toArray() + ['permissions' => $user->permissions()];
         });
 
         Route::get('/assistant/conversation', [AssistantConversationController::class, 'latest']);
@@ -109,6 +113,12 @@ Route::middleware(['throttle:api', 'mcp.reject'])->group(function (): void {
         Route::delete('/channels/{type}', [ChannelController::class, 'destroy']);
 
         Route::post('/transcribe', [TranscriptionController::class, 'store'])->middleware('throttle:assistant');
+
+        Route::get('/analytics', [AnalyticsController::class, 'index']);
+        Route::get('/custom-roles', [CustomRoleController::class, 'index']);
+        Route::post('/custom-roles', [CustomRoleController::class, 'store']);
+        Route::delete('/custom-roles/{role}', [CustomRoleController::class, 'destroy']);
+        Route::put('/users/{user}/custom-role', [CustomRoleController::class, 'assign']);
 
         Route::get('/ai-usage', [AiUsageController::class, 'index']);
         Route::post('/mcp-tokens', [McpTokenController::class, 'store'])->middleware('throttle:register');

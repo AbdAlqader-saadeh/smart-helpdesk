@@ -59,6 +59,8 @@ export function initSidebar() {
     });
 }
 
+const can = (user, permission) => user.role === 'admin' || (user.permissions || []).includes(permission);
+
 export function renderSidebarUser(user) {
     const card = document.getElementById('sidebar-user-card');
     const signInLink = document.getElementById('sidebar-signin-link');
@@ -88,6 +90,7 @@ export function renderSidebarUser(user) {
         card?.classList.add('hidden');
         signInLink?.classList.remove('hidden');
         kbLink?.classList.add('hidden');
+        document.getElementById('sidebar-analytics-link')?.classList.add('hidden');
         return;
     }
 
@@ -96,5 +99,6 @@ export function renderSidebarUser(user) {
     if (roleEl) roleEl.textContent = translateRole(user.role);
     card?.classList.remove('hidden');
     signInLink?.classList.add('hidden');
-    kbLink?.classList.toggle('hidden', user.role !== 'admin');
+    kbLink?.classList.toggle('hidden', !can(user, 'knowledge.manage'));
+    document.getElementById('sidebar-analytics-link')?.classList.toggle('hidden', !can(user, 'analytics.view'));
 }

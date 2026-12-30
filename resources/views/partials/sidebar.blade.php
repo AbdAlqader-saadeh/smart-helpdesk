@@ -84,6 +84,12 @@
                 <span>{{ __('ui.knowledge_base') }}</span>
             </a>
 
+            <a id="sidebar-analytics-link" href="{{ route('analytics') }}" @if (($activeNav ?? '') === 'analytics') aria-current="page" @endif
+                class="hidden flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 {{ ($activeNav ?? '') === 'analytics' ? 'bg-primary/10 text-primary' : 'text-base-content/75 hover:bg-base-300 hover:text-base-content' }}">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                <span>{{ __('ui.analytics_heading') }}</span>
+            </a>
+
             <a
                 id="sidebar-settings-link"
                 href="{{ route('settings') }}"

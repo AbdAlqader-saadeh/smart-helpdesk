@@ -13,6 +13,7 @@ import { initTicketDetailPage } from './pages/ticketDetail';
 import { initTicketExtras } from './pages/ticketExtras';
 import { initWidgetPage } from './pages/widget';
 import { initVoiceInput } from './lib/voice';
+import { initAnalyticsPage } from './pages/analytics';
 
 document.addEventListener('DOMContentLoaded', () => {
     initLocaleSwitcher();
@@ -29,6 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (page === 'ticket-detail') {
         initTicketDetailPage();
         initTicketExtras();
+    } else if (page === 'analytics') {
+        initAnalyticsPage();
     } else if (page === 'widget') {
         initWidgetPage();
     } else if (page === 'account') {
