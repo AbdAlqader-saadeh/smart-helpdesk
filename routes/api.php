@@ -17,6 +17,7 @@ use App\Http\Controllers\TicketReplyController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WebhookController;
+use App\Http\Controllers\WidgetController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('throttle:inbound')->group(function (): void {
     Route::get('/inbound/{token}', [InboundController::class, 'verify']);
     Route::post('/inbound/{token}', [InboundController::class, 'receive']);
+});
+
+// Anonymous visitors of the embedded widget.
+Route::middleware('throttle:widget')->group(function (): void {
+    Route::post('/widget/{key}/ask', [WidgetController::class, 'ask']);
+    Route::post('/widget/{key}/messages', [WidgetController::class, 'message']);
 });
 
 Route::middleware('throttle:api')->group(function (): void {

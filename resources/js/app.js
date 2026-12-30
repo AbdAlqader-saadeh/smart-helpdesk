@@ -11,6 +11,7 @@ import { initSecurityPage } from './pages/security';
 import { initSettingsPage } from './pages/settings';
 import { initTicketDetailPage } from './pages/ticketDetail';
 import { initTicketExtras } from './pages/ticketExtras';
+import { initWidgetPage } from './pages/widget';
 
 document.addEventListener('DOMContentLoaded', () => {
     initLocaleSwitcher();
@@ -25,6 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (page === 'ticket-detail') {
         initTicketDetailPage();
         initTicketExtras();
+    } else if (page === 'widget') {
+        initWidgetPage();
     } else if (page === 'account') {
         initAccountPage();
     } else if (page === 'security') {

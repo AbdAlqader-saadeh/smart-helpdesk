@@ -13,6 +13,7 @@ return [
     'agent_unavailable' => 'The AI agent is unavailable right now. Please try again shortly.',
     'action_already_decided' => 'This suggestion has already been decided.',
     'webhook_unsafe_url' => 'Use a public HTTPS address.',
+    'widget_received' => 'Thanks. We received your message and will reply by email.',
     'too_many_attachments' => 'This ticket already has the maximum number of attachments.',
     'invalid_credentials' => 'The provided credentials are incorrect.',
     'payload_too_large' => 'Request payload is too large.',

@@ -53,6 +53,13 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by((string) $request->route('token'));
         });
 
+        RateLimiter::for('widget', static function (Request $request): array {
+            return [
+                Limit::perMinute(8)->by('ip|'.$request->ip()),
+                Limit::perMinute(60)->by('key|'.$request->route('key')),
+            ];
+        });
+
         RateLimiter::for('assistant', static function (Request $request): Limit {
             return Limit::perMinute(10)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
         });

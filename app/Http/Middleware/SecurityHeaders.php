@@ -22,7 +22,12 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        $response->headers->set('Content-Security-Policy', $this->buildContentSecurityPolicy());
+        // The help widget is meant to sit inside other sites. It holds no login, so framing it is safe.
+        $embeddable = $request->is('widget/*');
+        if ($embeddable) {
+            $response->headers->remove('X-Frame-Options');
+        }
+        $response->headers->set('Content-Security-Policy', $this->buildContentSecurityPolicy($embeddable ? '*' : "'none'"));
 
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
@@ -31,7 +36,7 @@ class SecurityHeaders
         return $response;
     }
 
-    private function buildContentSecurityPolicy(): string
+    private function buildContentSecurityPolicy(string $frameAncestors): string
     {
         $scriptSrc = "'self' 'unsafe-inline'";
         $styleSrc = "'self' 'unsafe-inline' https://fonts.googleapis.com";
@@ -50,7 +55,7 @@ class SecurityHeaders
             "font-src 'self' https://fonts.gstatic.com",
             "img-src 'self' data:",
             "connect-src {$connectSrc}",
-            "frame-ancestors 'none'",
+            "frame-ancestors {$frameAncestors}",
             "base-uri 'self'",
             "form-action 'self'",
         ]);
