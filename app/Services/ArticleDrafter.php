@@ -45,7 +45,7 @@ class ArticleDrafter
         $payload = json_encode([
             'title' => $this->clean($ticket->title, $names, 255),
             'description' => $this->clean($ticket->description, $names, 2000),
-            'conversation' => Str::limit($replies->map(fn ($reply): string => ($reply->user?->isStaff() ? 'support: ' : 'customer: ')
+            'conversation' => Str::limit($replies->map(fn ($reply): string => ($reply->is_automated || $reply->user?->isStaff() ? 'support: ' : 'customer: ')
                 .$this->clean($reply->body, $names, 1000))->implode("\n"), self::MAX_CONVERSATION_CHARS, ''),
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 

@@ -54,7 +54,7 @@ class AiAutomationTest extends TestCase
             }
             $system = (string) ($request['system_instruction'] ?? '');
             $output = match (true) {
-                str_contains($system, 'triage') => ['category' => 'Account', 'priority' => $this->ai['priority'], 'sentiment' => $this->ai['sentiment'], 'suggested_reply' => 'Draft'],
+                str_contains($system, 'triage') => ['category' => 'account', 'priority' => $this->ai['priority'], 'sentiment' => $this->ai['sentiment'], 'suggested_reply' => 'Draft'],
                 str_contains($system, 'knowledge-base help') => ['found' => $this->ai['found'], 'answer' => $this->ai['answer'], 'cited_article_ids' => [$this->article->id]],
                 str_contains($system, 'You verify') => ['grounded' => $this->ai['grounded']],
                 default => $this->ai['score'],
